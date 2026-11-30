@@ -431,16 +431,7 @@ get_plot_truth_fit <- function(truth_fit,
     scale_size_area(max_size = 3, name = "Weekly\nsequences") +
     get_plot_theme(dates = TRUE) +
     labs(
-      x = "Collection date", y = "Clade proportion",
-      title = glue::glue(
-        "Identifiability truth: MLR fit vs weekly observed proportions"
-      ),
-      subtitle = glue::glue(
-        "Line, ribbon: fitted proportion, 95% interval. Points, bars: ",
-        "weekly observed proportion, 95% prediction interval.\n",
-        "Reference clade {truth_fit$ref_clade}; shaded = scoring window ",
-        "(-31 to +10 days); dashed = nowcast date {nowcast_date}"
-      )
+      x = "Collection date", y = "Clade proportion"
     )
 
   if (isTRUE(save)) {
@@ -669,14 +660,7 @@ get_plot_id_models <- function(model_samples,
     scale_fill_manual(values = eps_cols, guide = "none") +
     get_plot_theme(dates = TRUE) +
     labs(
-      x = "Target date", y = "Clade proportion",
-      title = "Identifiability models over the scoring window",
-      subtitle = glue::glue(
-        "Lines: model mean proportion. Ribbons: 95% range of the 100 ",
-        "proportion samples (true model and extreme eps).\n",
-        "The true model (+0%, black) equals the truth (dashed white). ",
-        "Dashed vertical: nowcast date {nowcast_date}"
-      )
+      x = "Target date", y = "Clade proportion"
     )
 
   if (isTRUE(save)) {
@@ -1079,12 +1063,7 @@ get_plot_id_srss_vs_n <- function(srss_summary,
     get_plot_theme() +
     labs(
       x = "Sequences per week (42 scoring days)",
-      y = "SRSS of misspecified vs true model",
-      title = "Loop A: SRSS of misspecified models vs sequencing volume",
-      subtitle = paste(
-        "Lines: median across replicates. Ribbons: 2.5-97.5% range.",
-        "Detectable when the range lies above 1."
-      )
+      y = "SRSS of misspecified vs true model"
     )
   if (isTRUE(save)) {
     dir_create(output_fp, recurse = TRUE)
@@ -1158,12 +1137,7 @@ get_plot_id_min_detectable <- function(min_detectable,
     get_plot_theme() +
     labs(
       x = "Sequences per week (42 scoring days)",
-      y = "Minimum detectable misspecification",
-      title = "Loop A: smallest detectable error in 25A's growth advantage",
-      subtitle = paste(
-        "Smallest tested misspecification (and every larger one) at which",
-        "the true model wins in at least 97.5% of replicates"
-      )
+      y = "Minimum detectable misspecification"
     )
   if (isTRUE(save)) {
     dir_create(output_fp, recurse = TRUE)
@@ -1229,12 +1203,7 @@ get_plot_id_p_true_wins <- function(srss_summary,
     get_plot_theme() +
     labs(
       x = "Sequences per week (42 scoring days)",
-      y = "P(true model has the lower score)",
-      title = "Loop A: probability the evaluation ranks the true model first",
-      subtitle = paste(
-        "Bars: 95% Monte Carlo interval. Dashed: 0.975 (detection",
-        "threshold); dotted: 0.5 (no better than chance)."
-      )
+      y = "P(true model has the lower score)"
     )
   if (isTRUE(save)) {
     dir_create(output_fp, recurse = TRUE)
