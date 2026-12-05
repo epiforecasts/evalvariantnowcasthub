@@ -8,6 +8,7 @@ get_plot_id_p_true_wins(
   srss_summary,
   plot_name,
   output_fp = file.path("output", "figs", "identifiability"),
+  x_lab = paste("Sequences per week", "(42 scoring days)"),
   save = TRUE
 )
 }
@@ -17,6 +18,8 @@ get_plot_id_p_true_wins(
 \item{plot_name}{Character string indicating name of plot.}
 
 \item{output_fp}{Character string indicating directory to save file.}
+
+\item{x_lab}{Character string, the x-axis label.}
 
 \item{save}{Boolean indicating whether or not to save the plot.}
 }

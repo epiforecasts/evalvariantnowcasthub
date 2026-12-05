@@ -4,7 +4,15 @@
 \alias{run_id_replicates}
 \title{Score every identifiability model over replicate observation sets}
 \usage{
-run_id_replicates(model_samples, truth_theta, rate, n_reps, seed = 141)
+run_id_replicates(
+  model_samples,
+  truth_theta,
+  rate,
+  n_reps,
+  seed = 141,
+  nowcast_date = NULL,
+  horizon_groups = NULL
+)
 }
 \arguments{
 \item{model_samples}{List of outputs of \code{\link[=sample_id_model]{sample_id_model()}}.}
@@ -17,15 +25,25 @@ run_id_replicates(model_samples, truth_theta, rate, n_reps, seed = 141)
 \item{n_reps}{Integer, number of replicates.}
 
 \item{seed}{Integer random seed.}
+
+\item{nowcast_date}{Date or character string, the nowcast date. Only
+needed with \code{horizon_groups}.}
+
+\item{horizon_groups}{Optional named list of horizon ranges, each a
+length-2 numeric vector of the first and last horizon (days from the
+nowcast date). Each model's mean scores are also returned over the scored
+days in each range. All target dates are always returned as group "all".}
 }
 \value{
-Data frame with one row per replicate and model: \code{rate},
-\code{replicate}, \code{eps}, \code{n_days_scored}, \code{brier}, \code{energy}.
+Data frame with one row per replicate, horizon group and model:
+\code{rate}, \code{replicate}, \code{horizon_group}, \code{eps}, \code{n_days_scored} (in the
+group), \code{brier}, \code{energy} (\code{NA} when no day in the group was scored).
 }
 \description{
 For one Loop A volume: draws each model's predictive count draws once
 (with the same seed for every model), then for each replicate draws one
 set of observations from the truth (and, below 7/week, which days have a
 sequence) and scores every model against it, giving each model's mean
-Brier and energy score over the scored days.
+Brier and energy score over the scored days, for all target dates and for
+each horizon group.
 }

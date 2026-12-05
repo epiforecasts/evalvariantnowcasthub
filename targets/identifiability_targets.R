@@ -188,13 +188,24 @@ identifiability_targets <- list(
     name = id_n_reps_a,
     command = 1000
   ),
+  # Scores are also summarised by horizon (days from the nowcast date): the
+  # misspecified models are refit to the same data, so they agree at early
+  # horizons and differ most near and after the nowcast date. Results for
+  # all 42 target dates are kept as horizon group "all".
+  tar_target(
+    name = id_horizon_groups,
+    command = list(before = c(-10, -1), after = c(0, 10)),
+    format = "rds"
+  ),
   tar_target(
     name = id_loop_a_scores,
     command = run_id_replicates(
       model_samples = id_model_samples,
       truth_theta = id_truth_theta,
       rate = id_rate_grid,
-      n_reps = id_n_reps_a
+      n_reps = id_n_reps_a,
+      nowcast_date = id_nowcast_date,
+      horizon_groups = id_horizon_groups
     ),
     pattern = map(id_rate_grid)
   ),
@@ -202,11 +213,15 @@ identifiability_targets <- list(
   # P(true model wins), each with Monte Carlo SEs, and detectability
   tar_target(
     name = id_loop_a_summary,
-    command = summarise_id_srss(id_loop_a_scores)
+    command = summarise_id_srss_by_horizon(id_loop_a_scores)
   ),
   tar_target(
     name = id_loop_a_min_detectable,
-    command = get_id_min_detectable(id_loop_a_summary)
+    command = apply_by_id_horizon(id_loop_a_summary, get_id_min_detectable)
+  ),
+  tar_target(
+    name = id_loop_a_summary_all,
+    command = id_loop_a_summary[id_loop_a_summary$horizon_group == "all", ]
   ),
   tar_target(
     name = csv_id_loop_a_summary,
@@ -223,14 +238,16 @@ identifiability_targets <- list(
   tar_target(
     name = plot_id_loop_a_srss,
     command = get_plot_id_srss_vs_n(
-      srss_summary = id_loop_a_summary,
+      srss_summary = id_loop_a_summary_all,
       plot_name = "loop_a_srss"
     )
   ),
   tar_target(
     name = plot_id_loop_a_min_detectable,
     command = get_plot_id_min_detectable(
-      min_detectable = id_loop_a_min_detectable,
+      min_detectable = id_loop_a_min_detectable[
+        id_loop_a_min_detectable$horizon_group == "all",
+      ],
       eps_grid = id_eps_grid,
       plot_name = "loop_a_min_detectable"
     )
@@ -238,8 +255,29 @@ identifiability_targets <- list(
   tar_target(
     name = plot_id_loop_a_p_true_wins,
     command = get_plot_id_p_true_wins(
-      srss_summary = id_loop_a_summary,
+      srss_summary = id_loop_a_summary_all,
       plot_name = "loop_a_p_true_wins"
+    )
+  ),
+  # The same figure for each horizon group
+  tar_target(
+    name = plot_id_loop_a_p_true_wins_before,
+    command = get_plot_id_p_true_wins(
+      srss_summary = id_loop_a_summary[
+        id_loop_a_summary$horizon_group == "before",
+      ],
+      plot_name = "loop_a_p_true_wins_h_minus10_to_minus1",
+      x_lab = "Sequences per week (horizons -10 to -1 scored)"
+    )
+  ),
+  tar_target(
+    name = plot_id_loop_a_p_true_wins_after,
+    command = get_plot_id_p_true_wins(
+      srss_summary = id_loop_a_summary[
+        id_loop_a_summary$horizon_group == "after",
+      ],
+      plot_name = "loop_a_p_true_wins_h_0_to_10",
+      x_lab = "Sequences per week (horizons 0 to +10 scored)"
     )
   )
 )

@@ -320,6 +320,53 @@ test_that("run_id_replicates scores every model on shared observations", {
   expect_identical(nrow(summary), 2L)
 })
 
+test_that("run_id_replicates also scores each horizon group", {
+  ex <- id_truth_example()
+  tr <- get_id_training_counts(ex$data, ex$fit, ex$nowcast)
+  targets <- ex$nowcast + (-31:10)
+  fits <- lapply(c(0, 0.5), function(e) {
+    fit_id_model(tr, ex$fit, rising_clade = "c", eps = e)
+  })
+  samples <- lapply(fits, sample_id_model,
+    vcov = fits[[1]]$vcov, t0 = ex$fit$t0, target_dates = targets,
+    n_samples = 10
+  )
+  truth_theta <- get_id_truth_theta(ex$fit, targets)
+  groups <- list(before = c(-10, -1), after = c(0, 10))
+  out <- run_id_replicates(samples, truth_theta,
+    rate = 70, n_reps = 3,
+    nowcast_date = ex$nowcast, horizon_groups = groups
+  )
+  base <- run_id_replicates(samples, truth_theta, rate = 70, n_reps = 3)
+  # The groups don't change the random draws, so "all" is unchanged
+  all <- out[out$horizon_group == "all", ]
+  expect_equal(all$brier, base$brier, tolerance = 1e-12)
+  expect_equal(all$energy, base$energy, tolerance = 1e-12)
+  expect_true(all(out$n_days_scored[out$horizon_group == "before"] == 10))
+  expect_true(all(out$n_days_scored[out$horizon_group == "after"] == 11))
+  # With 3 sequences in 42 days, some replicates have none after the
+  # nowcast; they are dropped from that group's summary
+  low <- run_id_replicates(samples, truth_theta,
+    rate = 0.5, n_reps = 20,
+    nowcast_date = ex$nowcast, horizon_groups = groups
+  )
+  after <- low[low$horizon_group == "after" & low$eps == 0, ]
+  expect_true(any(after$n_days_scored == 0))
+  expect_true(all(is.na(after$brier[after$n_days_scored == 0])))
+  summary <- summarise_id_srss_by_horizon(low)
+  expect_setequal(unique(summary$horizon_group), c("all", "before", "after"))
+  expect_true(all(
+    summary$n_reps[summary$horizon_group == "after"] ==
+      sum(after$n_days_scored > 0)
+  ))
+  expect_error(
+    run_id_replicates(samples, truth_theta,
+      rate = 70, n_reps = 1, horizon_groups = groups
+    ),
+    "nowcast_date"
+  )
+})
+
 test_that("get_id_min_detectable needs every larger eps to be detectable", {
   summary <- data.frame(
     rate = 7, score = "brier",

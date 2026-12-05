@@ -825,7 +825,8 @@ score_id_energy <- function(predictive, counts) {
 #' (with the same seed for every model), then for each replicate draws one
 #' set of observations from the truth (and, below 7/week, which days have a
 #' sequence) and scores every model against it, giving each model's mean
-#' Brier and energy score over the scored days.
+#' Brier and energy score over the scored days, for all target dates and for
+#' each horizon group.
 #'
 #' @param model_samples List of outputs of [sample_id_model()].
 #' @param truth_theta Matrix of true proportions from
@@ -833,12 +834,23 @@ score_id_energy <- function(predictive, counts) {
 #' @param rate Numeric, sequences per week.
 #' @param n_reps Integer, number of replicates.
 #' @param seed Integer random seed.
-#' @returns Data frame with one row per replicate and model: `rate`,
-#'   `replicate`, `eps`, `n_days_scored`, `brier`, `energy`.
+#' @param nowcast_date Date or character string, the nowcast date. Only
+#'   needed with `horizon_groups`.
+#' @param horizon_groups Optional named list of horizon ranges, each a
+#'   length-2 numeric vector of the first and last horizon (days from the
+#'   nowcast date). Each model's mean scores are also returned over the scored
+#'   days in each range. All target dates are always returned as group "all".
+#' @returns Data frame with one row per replicate, horizon group and model:
+#'   `rate`, `replicate`, `horizon_group`, `eps`, `n_days_scored` (in the
+#'   group), `brier`, `energy` (`NA` when no day in the group was scored).
 #' @autoglobal
 run_id_replicates <- function(model_samples, truth_theta, rate, n_reps,
-                              seed = 141) {
+                              seed = 141, nowcast_date = NULL,
+                              horizon_groups = NULL) {
   n_days <- nrow(truth_theta)
+  groups <- get_id_horizon_days(
+    rownames(truth_theta), nowcast_date, horizon_groups
+  )
   # Every day has the same N: rate / 7 from 7/week up, otherwise 1
   n <- if (rate >= 7) rate / 7 else 1
   predictive <- lapply(model_samples, function(m) {
@@ -850,20 +862,82 @@ run_id_replicates <- function(model_samples, truth_theta, rate, n_reps,
   for (r in seq_len(n_reps)) {
     n_day <- draw_id_daily_n(rate, n_days)
     counts <- draw_id_observations(truth_theta, n_day)
-    out[[r]] <- data.frame(
-      rate = rate,
-      replicate = r,
-      eps = eps,
-      n_days_scored = sum(n_day > 0),
-      brier = vapply(model_samples, function(m) {
-        mean(score_id_brier(m$mean, counts), na.rm = TRUE)
-      }, numeric(1)),
-      energy = vapply(predictive, function(p) {
-        mean(score_id_energy(p, counts), na.rm = TRUE)
-      }, numeric(1))
+    # Daily scores (days x models), NA on days with no sequences
+    brier <- vapply(model_samples, function(m) {
+      score_id_brier(m$mean, counts)
+    }, numeric(n_days))
+    energy <- vapply(predictive, score_id_energy, numeric(n_days),
+      counts = counts
     )
+    out[[r]] <- do.call(rbind, lapply(names(groups), function(g) {
+      days <- groups[[g]] & n_day > 0
+      data.frame(
+        rate = rate,
+        replicate = r,
+        horizon_group = g,
+        eps = eps,
+        n_days_scored = sum(days),
+        brier = if (any(days)) colMeans(brier[days, , drop = FALSE]) else NA,
+        energy = if (any(days)) colMeans(energy[days, , drop = FALSE]) else NA,
+        stringsAsFactors = FALSE
+      )
+    }))
   }
   do.call(rbind, out)
+}
+
+#' Target dates in each horizon group
+#'
+#' @param dates Target dates (or character strings coercible to dates).
+#' @param nowcast_date Date or character string, the nowcast date.
+#' @param horizon_groups Optional named list of horizon ranges, each a
+#'   length-2 numeric vector of the first and last horizon.
+#' @returns Named list of logical vectors along `dates`, starting with
+#'   `all` (every date).
+#' @autoglobal
+get_id_horizon_days <- function(dates, nowcast_date = NULL,
+                                horizon_groups = NULL) {
+  out <- list(all = rep(TRUE, length(dates)))
+  if (is.null(horizon_groups)) {
+    return(out)
+  }
+  if (is.null(nowcast_date)) {
+    cli::cli_abort("{.arg nowcast_date} is needed for horizon groups.")
+  }
+  horizon <- as.numeric(as.Date(dates) - as.Date(nowcast_date))
+  c(out, lapply(horizon_groups, function(range) {
+    horizon >= range[1] & horizon <= range[2]
+  }))
+}
+
+#' Summarise the SRSS separately for each horizon group
+#'
+#' Applies [summarise_id_srss()] to each horizon group of the replicate
+#' scores, after dropping replicates with no scored day in the group (at
+#' low volumes, the few sequences can all fall outside a short horizon
+#' range). `n_reps` gives the number of replicates used.
+#'
+#' @param replicate_scores Output of [run_id_replicates()].
+#' @returns Output of [summarise_id_srss()] with a `horizon_group` column.
+#' @autoglobal
+summarise_id_srss_by_horizon <- function(replicate_scores) {
+  scored <- replicate_scores[replicate_scores$n_days_scored > 0, ]
+  apply_by_id_horizon(scored, summarise_id_srss)
+}
+
+#' Apply a summary function to each horizon group
+#'
+#' @param x Data frame with a `horizon_group` column.
+#' @param fun Function taking one group's rows and returning a data frame.
+#' @returns The bound results, with `horizon_group` as the first column.
+#' @autoglobal
+apply_by_id_horizon <- function(x, fun) {
+  out <- lapply(split(x, x$horizon_group), function(g) {
+    res <- fun(g)
+    res$horizon_group <- g$horizon_group[1]
+    res
+  })
+  dplyr::relocate(dplyr::bind_rows(out), "horizon_group")
 }
 
 #' SRSS of each misspecified model against the true model by replicate
@@ -1153,6 +1227,7 @@ get_plot_id_min_detectable <- function(min_detectable,
 #' @param srss_summary Output of [summarise_id_srss()].
 #' @param plot_name Character string indicating name of plot.
 #' @param output_fp Character string indicating directory to save file.
+#' @param x_lab Character string, the x-axis label.
 #' @param save Boolean indicating whether or not to save the plot.
 #' @importFrom ggplot2 ggplot aes geom_line geom_point geom_hline
 #'   geom_errorbar facet_grid labs ggsave scale_x_log10 sec_axis
@@ -1163,6 +1238,10 @@ get_plot_id_p_true_wins <- function(srss_summary,
                                     plot_name,
                                     output_fp = file.path(
                                       "output", "figs", "identifiability"
+                                    ),
+                                    x_lab = paste(
+                                      "Sequences per week",
+                                      "(42 scoring days)"
                                     ),
                                     save = TRUE) {
   plot_df <- srss_summary
@@ -1202,7 +1281,7 @@ get_plot_id_p_true_wins <- function(srss_summary,
     ) +
     get_plot_theme() +
     labs(
-      x = "Sequences per week (42 scoring days)",
+      x = x_lab,
       y = "P(true model has the lower score)"
     )
   if (isTRUE(save)) {
