@@ -176,6 +176,13 @@ get_clean_variant_data_ns <- function(raw_variant_data,
 
 #' Convert the scores to a scoringutils object
 #'
+#' scoringutils treats every column that is not a metric as part of the
+#' forecast unit, and pairwise comparisons only match units with identical
+#' values in all of these columns. The scoring status column is therefore
+#' dropped: rescored CADPH-CATaMaran rows have status "rescored" and would
+#' otherwise never be compared with other models' "success" rows for the
+#' same location, nowcast date and target date.
+#'
 #' @param scores_data Data.frame from Variant Nowcast Hub GitHub
 #' @param brier_to_use Character string indicating
 #' @importFrom data.table setattr as.data.table
@@ -196,7 +203,7 @@ convert_to_su_object <- function(scores_data,
     ) |>
     select(
       location, target_date, nowcast_date, model, energy_score,
-      brier_score, scored, status
+      brier_score, scored
     ) |>
     data.table::as.data.table()
   class(scores2) <- c("scores", class(scores2))
