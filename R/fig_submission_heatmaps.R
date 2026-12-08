@@ -70,7 +70,7 @@ plot_model_submission_heatmap <- function(submission_data,
     geom_tile(color = "white", linewidth = 0.5) +
     scale_fill_manual(
       values = setNames(c(model_color, "gray90"), c(TRUE, FALSE)),
-      labels = c("Not submitted", "Submitted"),
+      labels = c("TRUE" = "Submitted", "FALSE" = "Not submitted"),
       name = "Status"
     ) +
     scale_x_date(
