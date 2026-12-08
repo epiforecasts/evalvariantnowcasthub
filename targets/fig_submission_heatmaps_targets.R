@@ -1,4 +1,4 @@
-fig_submission_heatmaps_targets <- list(
+fig_submission_heatmaps_targets <- list( # nolint: object_length_linter.
   # Prepare submission presence/absence data
   tar_target(
     name = submission_presence_data,
@@ -26,6 +26,20 @@ fig_submission_heatmaps_targets <- list(
       seq_counts_by_loc,
       plot_components()
     )
+  ),
+  # Heatmap of clades modelled over time, against the Nextstrain clades
+  # available in the Nextclade dataset the Hub used
+  tar_target(
+    name = clade_heatmap_data,
+    command = prepare_clade_heatmap_data(
+      modelled_clades_by_date,
+      nextclade_dataset_clades
+    )
+  ),
+  tar_target(
+    name = fig_clade_heatmap,
+    command = plot_clade_heatmap(clade_heatmap_data),
+    format = "rds"
   ),
   # Prepare evaluation sequence count data
   tar_target(

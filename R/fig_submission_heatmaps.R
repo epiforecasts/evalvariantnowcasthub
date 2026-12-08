@@ -329,3 +329,151 @@ plot_eval_sequence_heatmap <- function(sequence_data,
   )
   return(p)
 }
+
+#' Prepare data for the heatmap of clades modelled over time
+#'
+#' For each nowcast date, classifies each clade as modelled by the Hub, in
+#' the Nextclade dataset the Hub used but not modelled, or not yet in that
+#' dataset. Shows every clade modelled during the period and every Nextstrain
+#' clade added to the Nextclade dataset during the period, so that older
+#' clades never modelled (e.g. 19A to 22F) are left out.
+#'
+#' @param modelled_clades Data.frame from `get_modelled_clades_by_date()`.
+#' @param dataset_clades Data.frame from `get_nextclade_dataset_clades()`.
+#'
+#' @returns Data.frame with one row per nowcast date and clade and columns
+#'   nowcast_date, clade (factor), status (factor) and first_modelled
+#'   (logical, TRUE on the first nowcast date the clade was modelled, for
+#'   clades first modelled after the first nowcast date).
+#' @importFrom dplyr ungroup
+#' @autoglobal
+prepare_clade_heatmap_data <- function(modelled_clades, dataset_clades) {
+  # "other" is a Hub category, not a Nextstrain clade, so is never in the
+  # dataset; treat it as always available
+  versions <- distinct(modelled_clades, nowcast_date, dataset_version)
+  first_version <- versions$dataset_version[which.min(versions$nowcast_date)]
+  added_clades <- setdiff(
+    dataset_clades$clade,
+    dataset_clades$clade[dataset_clades$dataset_version == first_version]
+  )
+  hub_categories <- c("recombinant", "other")
+  clades <- union(unique(modelled_clades$clade), added_clades)
+  clade_levels <- c(
+    sort(setdiff(clades, hub_categories)),
+    intersect(hub_categories, clades)
+  )
+
+  available <- inner_join(
+    versions, dataset_clades,
+    by = "dataset_version", relationship = "many-to-many"
+  ) |>
+    select(nowcast_date, clade) |>
+    bind_rows(data.frame(
+      nowcast_date = versions$nowcast_date, clade = "other",
+      stringsAsFactors = FALSE
+    )) |>
+    mutate(available = TRUE)
+  modelled <- modelled_clades |>
+    select(nowcast_date, clade) |>
+    mutate(modelled = TRUE)
+
+  tidyr::expand_grid(
+    nowcast_date = sort(versions$nowcast_date),
+    clade = clade_levels
+  ) |>
+    left_join(available, by = c("nowcast_date", "clade")) |>
+    left_join(modelled, by = c("nowcast_date", "clade")) |>
+    mutate(
+      status = case_when(
+        !is.na(modelled) ~ "Modelled by the Hub",
+        !is.na(available) ~ "In Nextclade dataset, not modelled",
+        .default = "Not yet in Nextclade dataset"
+      ),
+      status = factor(status, levels = c(
+        "Not yet in Nextclade dataset",
+        "In Nextclade dataset, not modelled",
+        "Modelled by the Hub"
+      )),
+      clade = factor(clade, levels = clade_levels)
+    ) |>
+    group_by(clade) |>
+    mutate(
+      first_modelled = !is.na(modelled) &
+        nowcast_date == suppressWarnings(min(nowcast_date[!is.na(modelled)]))
+    ) |>
+    ungroup() |>
+    # Clades modelled on the first nowcast date were already modelled before
+    # the assessment period, so their first nowcast date modelled is unknown
+    mutate(
+      first_modelled = first_modelled & nowcast_date > min(nowcast_date)
+    ) |>
+    select(nowcast_date, clade, status, first_modelled)
+}
+
+#' Plot the heatmap of clades modelled over time
+#'
+#' @param clade_heatmap_data Data.frame from `prepare_clade_heatmap_data()`.
+#' @param output_fp Character string indicating directory to save figure.
+#' @param plot_name Character string indicating name of plot.
+#'
+#' @importFrom ggplot2 scale_linetype_manual
+#' @returns ggplot2 object
+#' @autoglobal
+plot_clade_heatmap <- function(clade_heatmap_data,
+                               output_fp = file.path(
+                                 "output", "figs", "metadata", "supp"
+                               ),
+                               plot_name = "clades_modelled_heatmap") {
+  dates <- sort(unique(clade_heatmap_data$nowcast_date))
+  date_labels <- format(dates, "%d %b %Y")
+  clade_heatmap_data <- mutate(
+    clade_heatmap_data,
+    nowcast_date = factor(
+      format(nowcast_date, "%d %b %Y"),
+      levels = rev(date_labels)
+    )
+  )
+  p <- ggplot(clade_heatmap_data, aes(x = clade, y = nowcast_date)) +
+    geom_tile(aes(fill = status), color = "gray70", linewidth = 0.3) +
+    geom_tile(
+      data = filter(clade_heatmap_data, first_modelled),
+      aes(linetype = "First nowcast date modelled"),
+      fill = NA, color = "black", linewidth = 0.6
+    ) +
+    scale_fill_manual(
+      values = c(
+        "Not yet in Nextclade dataset" = "white",
+        "In Nextclade dataset, not modelled" = "gray80",
+        "Modelled by the Hub" = "#2c7fb8"
+      ),
+      name = NULL, drop = FALSE
+    ) +
+    scale_linetype_manual(values = "solid", name = NULL) +
+    guides(
+      fill = guide_legend(
+        order = 1, ncol = 1, override.aes = list(color = "gray70")
+      ),
+      linetype = guide_legend(
+        order = 2, override.aes = list(fill = "white")
+      )
+    ) +
+    labs(x = "Clade", y = "Nowcast date") +
+    get_plot_theme() +
+    theme(
+      panel.grid = element_blank(),
+      axis.text.x = element_text(angle = 45, hjust = 1),
+      axis.text.y = element_text(size = 8),
+      legend.position = "bottom",
+      legend.box = "vertical"
+    )
+
+  dir.create(output_fp, recursive = TRUE, showWarnings = FALSE)
+  ggsave(
+    filename = file.path(output_fp, glue::glue("{plot_name}.png")),
+    plot = p,
+    width = 7,
+    height = 9,
+    dpi = 300
+  )
+  return(p)
+}
