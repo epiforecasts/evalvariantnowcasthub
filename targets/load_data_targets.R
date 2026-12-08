@@ -46,7 +46,8 @@ load_data_targets <- list(
       hub_path = hub_path,
       nowcast_dates = nowcast_dates,
       states = NULL
-    ) |> mutate(horizon = target_date - nowcast_date) |>
+    ) |>
+      mutate(horizon = target_date - nowcast_date) |>
       filter(horizon >= -31, location != "CA") |>
       group_by(nowcast_date) |>
       summarise(total_sequences = sum(observation))
@@ -57,7 +58,8 @@ load_data_targets <- list(
       hub_path = hub_path,
       nowcast_dates = nowcast_dates,
       states = "CA"
-    ) |> mutate(horizon = target_date - nowcast_date) |>
+    ) |>
+      mutate(horizon = target_date - nowcast_date) |>
       filter(horizon >= -31, location == "CA") |>
       group_by(nowcast_date) |>
       summarise(total_sequences = sum(observation))
@@ -84,6 +86,29 @@ load_data_targets <- list(
       nowcast_dates,
       clades_by_nowcast_date_dir
     )
+  ),
+  # Clades modelled on each nowcast date, and the Nextstrain clades in each
+  # release of the Nextclade dataset during the period
+  tar_target(
+    name = modelled_clades_by_date,
+    command = get_modelled_clades_by_date(
+      nowcast_dates,
+      clades_by_nowcast_date_dir
+    )
+  ),
+  tar_target(
+    name = nextclade_dataset_releases,
+    command = get_nextclade_dataset_releases(nowcast_dates)
+  ),
+  tar_target(
+    name = nextclade_dataset_clades,
+    command = get_nextclade_dataset_clades(
+      nextclade_dataset_releases$dataset_version
+    )
+  ),
+  tar_target(
+    name = nextstrain_clade_parents,
+    command = get_nextstrain_clade_parents()
   ),
   tar_target(
     name = clades_w_display_name,

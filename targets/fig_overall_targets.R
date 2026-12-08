@@ -2,22 +2,22 @@ fig_overall_targets <- list(
   # Separate CA scores and other scores
   tar_target(
     name = su_scores_ca,
-    command = su_scores_all |> # nolint
+    command = su_scores_all |>
       filter(location == "CA")
   ),
   tar_target(
     name = su_scores_ep,
-    command = su_scores_all |> # nolint
+    command = su_scores_all |>
       filter(location != "CA")
   ),
   tar_target(
     name = coverage_summarised_ca,
-    command = coverage_summarised |> # nolint
+    command = coverage_summarised |>
       filter(location == "CA")
   ),
   tar_target(
     name = coverage_summarised_ep,
-    command = coverage_summarised |> # nolint
+    command = coverage_summarised |>
       filter(location != "CA")
   ),
   # Overlap of scored forecast units for each pair of models, used in the

@@ -310,5 +310,21 @@ utils::globalVariables(c(
   "nowcast_date", # <get_pairwise_overlap>
   "target_date", # <get_pairwise_overlap>
   "has_energy", # <get_pairwise_overlap>
+  "nowcast_date", # <prepare_clade_heatmap_data>
+  "dataset_version", # <prepare_clade_heatmap_data>
+  "clade", # <prepare_clade_heatmap_data>
+  "available", # <prepare_clade_heatmap_data>
+  "modelled", # <prepare_clade_heatmap_data>
+  "status", # <prepare_clade_heatmap_data>
+  "first_modelled", # <prepare_clade_heatmap_data>
+  "clade", # <plot_clade_heatmap>
+  "nowcast_date", # <plot_clade_heatmap>
+  "status", # <plot_clade_heatmap>
+  "first_modelled", # <plot_clade_heatmap>
+  "released", # <prepare_clade_heatmap_data>
+  "first_released", # <prepare_clade_heatmap_data>
+  "fill_key", # <plot_clade_heatmap>
+  "parent", # <prepare_clade_heatmap_data>
+  "parent", # <plot_clade_heatmap>
   NULL
 ))

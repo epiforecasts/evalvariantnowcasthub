@@ -25,7 +25,7 @@ eda_plot_targets <- list(
   tar_target(
     name = plot_a_few_states_data,
     command = get_plot_mult_locs(
-      data = clean_variant_data_final_all_states |> # nolint
+      data = clean_variant_data_final_all_states |>
         filter(location %in% states_for_vis),
       plot_name = "plot_obs_freq_few_locs"
     )
@@ -33,7 +33,7 @@ eda_plot_targets <- list(
   tar_target(
     name = plot_US_data,
     command = get_plot_mult_locs(
-      data = clean_variant_data_final_all_states |> # nolint
+      data = clean_variant_data_final_all_states |>
         group_by(clades_modeled, date) |>
         summarise(sequences = sum(sequences)) |>
         mutate(location = "US"),
