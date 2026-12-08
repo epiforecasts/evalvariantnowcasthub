@@ -13,6 +13,12 @@ linters: all_linters(
   )
 exclusions: list(
     "inst",
+    # targets pipelines put pipes inside tar_target(command = ...), and the
+    # module names follow the file names
+    "targets" = list(
+      nested_pipe_linter = Inf,
+      object_length_linter = Inf
+    ),
     "tests/testthat.R" = list(
       unused_import_linter = Inf
     ),
