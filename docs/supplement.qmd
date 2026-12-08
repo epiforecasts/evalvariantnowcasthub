@@ -234,6 +234,75 @@ Hub-baseline submissions for the 25 nowcast dates before 2 April 2025 (9 October
 
 ![Fig. S40 Scaled relative skill by location on the Brier score (A) and energy score (B), as in the main text figure by location, separately for nowcast dates with a retrospective Hub-baseline (left, most faded), all nowcast dates (center, dark) and nowcast dates with a real-time Hub-baseline (right, slightly faded). Locations are shown in descending order by the total number of sequences during the assessment period. SRSS $<$ 1 indicates improved performance over the Hub-baseline; y-axes are on the log scale. Within each set of nowcast dates, the scaled relative skill is computed from pairwise comparisons on those nowcast dates only, so estimates for the real-time period rest on at most 10 nowcast dates. Color and shape indicate model.](../output/figs/overall_scores/supp/by_location_baseline_period.png)
 
+## Overlap of submissions in pairwise comparisons
+
+```{r}
+#| label: pairwise-overlap-tables
+#| echo: false
+overlap <- read.csv(
+  file.path("..", "output", "tables", "pairwise_overlap_overall.csv")
+)
+overlap_table <- function(region, caption) {
+  x <- overlap[overlap$region == region, ]
+  knitr::kable(
+    data.frame(
+      `Model 1` = x$model_1,
+      `Model 2` = x$model_2,
+      Scores = x$scores,
+      `Nowcast dates` = x$n_nowcast_dates,
+      `Target dates` = x$n_target_dates,
+      Horizons = x$n_horizons,
+      Locations = x$n_locations,
+      `Forecast units` = format(x$n_units, big.mark = ","),
+      stringsAsFactors = FALSE,
+      check.names = FALSE
+    ),
+    row.names = FALSE,
+    align = "lllrrrrr",
+    caption = caption
+  )
+}
+overlap_caption <- paste(
+  "Each row is a pair of models in the pairwise comparison from which the",
+  "overall scaled relative skill score (SRSS) is computed. Columns give the",
+  "number of nowcast dates, target dates, horizons, locations and forecast",
+  "units (combinations of location, nowcast date and target date) scored",
+  "for both models. Scores indicates whether the pair is compared on the",
+  "Brier and energy scores or, where either model submitted only mean",
+  "nowcasts, on the Brier score only; the overlap is the same for both",
+  "scores. Clades are not shown because scores are summed across clades",
+  "before the pairwise comparison and every submission includes all clades",
+  "for its nowcast date. Fig. S14 shows the locations and nowcast dates for",
+  "which each model submitted; it shows submissions rather than scored",
+  "forecast units, so the overlap for a pair of models within each location",
+  "and nowcast date can be seen by comparing that pair's panels."
+)
+```
+
+```{r}
+#| label: pairwise-overlap-us
+#| echo: false
+overlap_table(
+  "US excluding CA",
+  paste(
+    "Table S3. Overlap of scored forecast units for each pair of models in",
+    "the U.S. excluding California.", overlap_caption
+  )
+)
+```
+
+```{r}
+#| label: pairwise-overlap-ca
+#| echo: false
+overlap_table(
+  "CA",
+  paste(
+    "Table S4. Overlap of scored forecast units for each pair of models in",
+    "California.", overlap_caption
+  )
+)
+```
+
 # References
 
 ::: {#refs}

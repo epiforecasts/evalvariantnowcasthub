@@ -303,5 +303,12 @@ utils::globalVariables(c(
   "p_value", # <get_permutation_pvalues>
   "p_bonferroni", # <get_permutation_pvalues>
   "exchange_unit", # <format_perm_table>
+  "brier_score", # <get_pairwise_overlap>
+  "energy_score", # <get_pairwise_overlap>
+  "model", # <get_pairwise_overlap>
+  "location", # <get_pairwise_overlap>
+  "nowcast_date", # <get_pairwise_overlap>
+  "target_date", # <get_pairwise_overlap>
+  "has_energy", # <get_pairwise_overlap>
   NULL
 ))
