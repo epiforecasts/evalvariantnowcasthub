@@ -24,7 +24,7 @@ The following models began submissions following the initial assessment period (
 
 : Table S1. Additional models that began submitting to the Hub after the initial assessment period (October 9th, 2024 to June 4th, 2025) and are therefore not evaluated in this work.
 
-# Scoring of CADPH-CATaMaran submissions
+# Scoring of CADPH-CATaMaran failed submissions
 
 CADPH-CATaMaran submitted mean nowcasts for California on 9 nowcast dates, from 2 April to 4 June 2025 (Fig. S14). The Hub scored its submissions from 2 and 16 April 2025, but scoring failed for the 7 submissions from 23 April to 4 June 2025, because each contained duplicate rows for one or two clades in which one row held the model's estimate and the other a value of zero. For this analysis, we removed only these zero-valued duplicate rows (336 rows across the 7 submissions) and scored the 7 submissions using the Hub's scoring code and the same version of the evaluation data that the Hub used for each nowcast date. We checked that this reproduced the Hub's scores for the other submissions on these nowcast dates, namely CADPH-CATaMaran's two scored submissions and all submissions from CADPH-CATaLog and LANL-CovTransformer. These scores are included in all analyses in this work, but were not added to the Hub's scores.
 
@@ -56,7 +56,7 @@ CADPH-CATaMaran submitted mean nowcasts for California on 9 nowcast dates, from 
 
 ![Fig. S13 Model nowcasts for the CADPH-CATaLog model from February 19th, 2025. Colors indicate clade, dashed vertical line indicates the nowcast date.](../output/figs/nowcasts/supp/fig_model_nowcasts_CADPH.png)
 
-![Fig. S14 Model submission coverage by location and nowcast date for each participating model. Tiles colored by model-specific colors indicate dates and locations where the model submitted a forecast. Gray tiles indicate missing submissions. Locations are ordered by the total number of final evaluation sequences (lowest at the top, highest at the bottom). CADPH-CATaMaran submitted for California on 9 nowcast dates, of which the Hub scored only 2; the 7 submissions outlined in black failed the Hub's scoring because of duplicate zero-valued rows and were scored in this analysis (see Scoring of CADPH-CATaMaran submissions).](../output/figs/metadata/supp/submission_heatmap_by_model.png)
+![Fig. S14 Model submission coverage by location and nowcast date for each participating model. Tiles colored by model-specific colors indicate dates and locations where the model submitted a forecast. Gray tiles indicate missing submissions. Locations are ordered by the total number of final evaluation sequences (lowest at the top, highest at the bottom). CADPH-CATaMaran submitted for California on 9 nowcast dates, of which the Hub scored only 2; the 7 submissions outlined in black failed the Hub's scoring because of duplicate zero-valued rows and were scored in this analysis (see Scoring of CADPH-CATaMaran failed submissions).](../output/figs/metadata/supp/submission_heatmap_by_model.png)
 
 ![Fig. S15 Summary of model submission coverage across all models. Color indicates the number of models that submitted forecasts for each location and nowcast date combination, ranging from 0 (no models) to 6 (all models). Locations are ordered by the total number of final evaluation sequences (lowest at the top, highest at the bottom).](../output/figs/metadata/supp/submission_heatmap_summary.png)
 
