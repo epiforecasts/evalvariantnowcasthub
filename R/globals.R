@@ -303,5 +303,21 @@ utils::globalVariables(c(
   "p_value", # <get_permutation_pvalues>
   "p_bonferroni", # <get_permutation_pvalues>
   "exchange_unit", # <format_perm_table>
+  "nowcast_date", # <prepare_clade_heatmap_data>
+  "dataset_version", # <prepare_clade_heatmap_data>
+  "clade", # <prepare_clade_heatmap_data>
+  "available", # <prepare_clade_heatmap_data>
+  "modelled", # <prepare_clade_heatmap_data>
+  "status", # <prepare_clade_heatmap_data>
+  "first_modelled", # <prepare_clade_heatmap_data>
+  "clade", # <plot_clade_heatmap>
+  "nowcast_date", # <plot_clade_heatmap>
+  "status", # <plot_clade_heatmap>
+  "first_modelled", # <plot_clade_heatmap>
+  "released", # <prepare_clade_heatmap_data>
+  "first_released", # <prepare_clade_heatmap_data>
+  "fill_key", # <plot_clade_heatmap>
+  "parent", # <prepare_clade_heatmap_data>
+  "parent", # <plot_clade_heatmap>
   NULL
 ))
