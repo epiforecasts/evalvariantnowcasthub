@@ -1,4 +1,9 @@
-date_breaks <- ymd(c("2024-10-07", "2025-06-02"))
+# Axis limits and breaks for plots by nowcast date. Breaks are every other
+# Wednesday nowcast date, so labels sit under the points (breaks = "2 weeks"
+# from Monday-based limits put them on Mondays); limits are padded so bars
+# at the first and last nowcast dates are not clipped.
+date_breaks <- ymd(c("2024-10-05", "2025-06-08"))
+nowcast_date_breaks <- seq(ymd("2024-10-09"), ymd("2025-06-04"), by = "2 weeks")
 
 #' Brier/Energy Relative/Overall by location
 #'
@@ -262,7 +267,7 @@ get_plot_by_nowcast_date <- function(scores_obj,
       get_plot_theme(dates = TRUE) +
       scale_x_date(
         limits = date_breaks,
-        breaks = "2 weeks",
+        breaks = nowcast_date_breaks,
         date_labels = "%d %b %Y"
       ) +
       labs(
@@ -327,7 +332,7 @@ get_plot_by_nowcast_date <- function(scores_obj,
       get_plot_theme(dates = TRUE) +
       scale_x_date(
         limits = date_breaks,
-        breaks = "2 weeks",
+        breaks = nowcast_date_breaks,
         date_labels = "%d %b %Y"
       ) +
       labs(
@@ -778,7 +783,7 @@ get_plot_seq_counts_date <- function(seq_counts_by_date) {
     xlab("") +
     scale_x_date(
       limits = date_breaks,
-      breaks = "2 weeks",
+      breaks = nowcast_date_breaks,
       date_labels = "%d %b %Y"
     ) +
     ylab("Sequences\nwithin nowcast period") +
@@ -806,7 +811,7 @@ get_plot_seq_eval_date <- function(seq_counts_by_eval_date) {
     xlab("") +
     scale_x_date(
       limits = date_breaks,
-      breaks = "2 weeks",
+      breaks = nowcast_date_breaks,
       date_labels = "%d %b %Y"
     ) +
     ylab("Sequences\n for evaluation") +
@@ -1353,7 +1358,7 @@ get_plot_avg_rel_skill_by_t <- function(scores_obj,
     get_plot_theme(dates = TRUE) +
     scale_x_date(
       limits = date_breaks,
-      breaks = "2 weeks",
+      breaks = nowcast_date_breaks,
       date_labels = "%d %b %Y"
     ) +
     labs(
@@ -1617,7 +1622,7 @@ get_heatmap_rel_skill_by_model <- function(scores_obj,
     ) +
     facet_wrap(~model) +
     scale_x_date(
-      date_breaks = "2 weeks",
+      breaks = nowcast_date_breaks,
       date_labels = "%d %b %Y"
     ) +
     labs(
