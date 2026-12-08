@@ -105,6 +105,10 @@ load_data_targets <- list(
     )
   ),
   tar_target(
+    name = nextstrain_clade_parents,
+    command = get_nextstrain_clade_parents()
+  ),
+  tar_target(
     name = clades_w_display_name,
     command = get_clade_display_name()
   ),

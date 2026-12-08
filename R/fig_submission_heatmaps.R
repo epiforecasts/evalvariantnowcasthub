@@ -342,16 +342,20 @@ plot_eval_sequence_heatmap <- function(sequence_data,
 #' @param dataset_clades Data.frame from `get_nextclade_dataset_clades()`.
 #' @param dataset_releases Data.frame from
 #'   `get_nextclade_dataset_releases()`.
+#' @param clade_parents Data.frame from `get_nextstrain_clade_parents()`.
 #'
 #' @returns Data.frame with one row per nowcast date and clade and columns
-#'   nowcast_date, clade (factor), status (factor) and first_modelled
+#'   nowcast_date, clade (factor), status (factor), first_modelled
 #'   (logical, TRUE on the first nowcast date the clade was modelled, for
-#'   clades first modelled after the first nowcast date).
+#'   clades first modelled after the first nowcast date) and parent (the
+#'   clade's Nextstrain parent for clades first released during the period,
+#'   NA otherwise).
 #' @importFrom dplyr ungroup
 #' @autoglobal
 prepare_clade_heatmap_data <- function(modelled_clades,
                                        dataset_clades,
-                                       dataset_releases) {
+                                       dataset_releases,
+                                       clade_parents) {
   hub_categories <- c("recombinant", "other")
   clades <- unique(modelled_clades$clade)
   clade_levels <- c(
@@ -379,6 +383,7 @@ prepare_clade_heatmap_data <- function(modelled_clades,
     clade = clade_levels
   ) |>
     left_join(first_release, by = "clade") |>
+    left_join(clade_parents, by = "clade") |>
     left_join(modelled, by = c("nowcast_date", "clade")) |>
     mutate(
       status = case_when(
@@ -403,9 +408,13 @@ prepare_clade_heatmap_data <- function(modelled_clades,
     # Clades modelled on the first nowcast date were already modelled before
     # the assessment period, so their first nowcast date modelled is unknown
     mutate(
-      first_modelled = first_modelled & nowcast_date > min(nowcast_date)
+      first_modelled = first_modelled & nowcast_date > min(nowcast_date),
+      # Parent shown only for clades first released during the period
+      parent = ifelse(
+        first_released > min(nowcast_date), parent, NA_character_
+      )
     ) |>
-    select(nowcast_date, clade, status, first_modelled)
+    select(nowcast_date, clade, status, first_modelled, parent)
 }
 
 #' Plot the heatmap of clades modelled over time
@@ -420,7 +429,7 @@ prepare_clade_heatmap_data <- function(modelled_clades,
 #' @param output_fp Character string indicating directory to save figure.
 #' @param plot_name Character string indicating name of plot.
 #'
-#' @importFrom ggplot2 scale_linetype_manual
+#' @importFrom ggplot2 scale_linetype_manual scale_y_discrete
 #' @returns ggplot2 object
 #' @autoglobal
 plot_clade_heatmap <- function(clade_heatmap_data,
@@ -430,6 +439,13 @@ plot_clade_heatmap <- function(clade_heatmap_data,
                                ),
                                plot_name = "clades_modelled_heatmap") {
   clades <- levels(clade_heatmap_data$clade)
+  parents <- distinct(clade_heatmap_data, clade, parent)
+  parents <- stats::setNames(parents$parent, as.character(parents$clade))
+  clade_labels <- ifelse(
+    is.na(parents[clades]), clades,
+    paste0(clades, " (from ", parents[clades], ")")
+  )
+  names(clade_labels) <- clades
   clade_colors <- plot_components$clade_colors[clades]
   clade_colors[is.na(clade_colors)] <- "gray50"
   names(clade_colors) <- clades
@@ -465,6 +481,7 @@ plot_clade_heatmap <- function(clade_heatmap_data,
       name = NULL
     ) +
     scale_linetype_manual(values = "solid", name = NULL) +
+    scale_y_discrete(labels = clade_labels) +
     # Label each nowcast date (Wednesdays); weekly breaks fall on Mondays
     scale_x_date(
       breaks = sort(unique(clade_heatmap_data$nowcast_date)),

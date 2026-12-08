@@ -39,7 +39,12 @@ test_that("prepare_clade_heatmap_data classifies clades on each date", {
     stringsAsFactors = FALSE
   )
 
-  out <- prepare_clade_heatmap_data(modelled, dataset, releases)
+  parents <- data.frame(
+    clade = c("24A", "25A"), parent = c("23I", "24A"),
+    stringsAsFactors = FALSE
+  )
+
+  out <- prepare_clade_heatmap_data(modelled, dataset, releases, parents)
 
   # 19A is in the dataset but never modelled, so is left out; Hub
   # categories come last
@@ -58,6 +63,9 @@ test_that("prepare_clade_heatmap_data classifies clades on each date", {
   first <- out[out$first_modelled, ]
   expect_identical(as.character(first$clade), "25A")
   expect_identical(first$nowcast_date, dates[3])
+  # Parent given only for clades first released during the period
+  expect_identical(unique(out$parent[out$clade == "25A"]), "24A")
+  expect_true(all(is.na(out$parent[out$clade != "25A"])))
 })
 
 test_that("prepare_clade_heatmap_data marks available but unmodelled clades", {
@@ -76,7 +84,10 @@ test_that("prepare_clade_heatmap_data marks available but unmodelled clades", {
     dataset_version = "v1", clade = c("24A", "24B"),
     stringsAsFactors = FALSE
   )
-  out <- prepare_clade_heatmap_data(modelled, dataset, releases)
+  parents <- data.frame(
+    clade = character(), parent = character(), stringsAsFactors = FALSE
+  )
+  out <- prepare_clade_heatmap_data(modelled, dataset, releases, parents)
   dropped <- out[out$nowcast_date == dates[2] & out$clade == "24B", ]
   expect_identical(
     as.character(dropped$status), "In Nextclade dataset, not modelled"

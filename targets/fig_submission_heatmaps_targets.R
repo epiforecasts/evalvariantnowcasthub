@@ -34,7 +34,8 @@ fig_submission_heatmaps_targets <- list( # nolint: object_length_linter.
     command = prepare_clade_heatmap_data(
       modelled_clades_by_date,
       nextclade_dataset_clades,
-      nextclade_dataset_releases
+      nextclade_dataset_releases,
+      nextstrain_clade_parents
     )
   ),
   tar_target(

@@ -317,5 +317,7 @@ utils::globalVariables(c(
   "released", # <prepare_clade_heatmap_data>
   "first_released", # <prepare_clade_heatmap_data>
   "fill_key", # <plot_clade_heatmap>
+  "parent", # <prepare_clade_heatmap_data>
+  "parent", # <plot_clade_heatmap>
   NULL
 ))

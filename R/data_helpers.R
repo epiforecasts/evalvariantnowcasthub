@@ -171,6 +171,32 @@ get_modelled_clades_by_date <- function(nowcast_dates,
     purrr::list_rbind()
 }
 
+#' Get the parent of each Nextstrain clade
+#'
+#' Reads Nextstrain's clade definitions, in which each clade is defined by
+#' its parent clade plus defining mutations.
+#'
+#' @param url Character string, URL of the Nextstrain ncov clades.tsv file.
+#'
+#' @returns Data.frame with columns clade and parent.
+#' @autoglobal
+get_nextstrain_clade_parents <- function(
+  url = file.path(
+    "https://raw.githubusercontent.com/nextstrain/ncov/master",
+    "defaults", "clades.tsv"
+  )
+) {
+  defs <- utils::read.delim(
+    url,
+    header = FALSE, comment.char = "#", stringsAsFactors = FALSE,
+    col.names = c("clade", "gene", "site", "alt")
+  )
+  parents <- defs[defs$gene == "clade", c("clade", "site")]
+  names(parents) <- c("clade", "parent")
+  rownames(parents) <- NULL
+  parents
+}
+
 #' Get the Nextclade dataset releases covering the nowcast dates
 #'
 #' Reads the release times of the Nextclade SARS-CoV-2 dataset from its
