@@ -336,6 +336,18 @@
     },
     "16": {
       "@type": "SoftwareApplication",
+      "identifier": "scales",
+      "name": "scales",
+      "provider": {
+        "@id": "https://cran.r-project.org",
+        "@type": "Organization",
+        "name": "Comprehensive R Archive Network (CRAN)",
+        "url": "https://cran.r-project.org"
+      },
+      "sameAs": "https://CRAN.R-project.org/package=scales"
+    },
+    "17": {
+      "@type": "SoftwareApplication",
       "identifier": "cowplot",
       "name": "cowplot",
       "provider": {
@@ -346,7 +358,7 @@
       },
       "sameAs": "https://CRAN.R-project.org/package=cowplot"
     },
-    "17": {
+    "18": {
       "@type": "SoftwareApplication",
       "identifier": "lubridate",
       "name": "lubridate",
@@ -358,7 +370,7 @@
       },
       "sameAs": "https://CRAN.R-project.org/package=lubridate"
     },
-    "18": {
+    "19": {
       "@type": "SoftwareApplication",
       "identifier": "patchwork",
       "name": "patchwork",
@@ -370,7 +382,7 @@
       },
       "sameAs": "https://CRAN.R-project.org/package=patchwork"
     },
-    "19": {
+    "20": {
       "@type": "SoftwareApplication",
       "identifier": "tidybayes",
       "name": "tidybayes",
@@ -382,9 +394,33 @@
       },
       "sameAs": "https://CRAN.R-project.org/package=tidybayes"
     },
+    "21": {
+      "@type": "SoftwareApplication",
+      "identifier": "stringr",
+      "name": "stringr",
+      "provider": {
+        "@id": "https://cran.r-project.org",
+        "@type": "Organization",
+        "name": "Comprehensive R Archive Network (CRAN)",
+        "url": "https://cran.r-project.org"
+      },
+      "sameAs": "https://CRAN.R-project.org/package=stringr"
+    },
+    "22": {
+      "@type": "SoftwareApplication",
+      "identifier": "yaml",
+      "name": "yaml",
+      "provider": {
+        "@id": "https://cran.r-project.org",
+        "@type": "Organization",
+        "name": "Comprehensive R Archive Network (CRAN)",
+        "url": "https://cran.r-project.org"
+      },
+      "sameAs": "https://CRAN.R-project.org/package=yaml"
+    },
     "SystemRequirements": null
   },
-  "fileSize": "6313.965KB",
+  "fileSize": "6464.845KB",
   "releaseNotes": "https://github.com/epiforecasts/evalvariantnowcasthub/blob/main/NEWS.md",
   "readme": "https://github.com/epiforecasts/evalvariantnowcasthub/blob/main/README.md"
 }
