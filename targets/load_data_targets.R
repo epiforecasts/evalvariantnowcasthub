@@ -42,22 +42,24 @@ load_data_targets <- list(
   # Number of sequences available within the nowcast horizon
   tar_target(
     name = seq_counts_by_date_us,
-    command = get_target_data( # nolint
+    command = get_target_data(
       hub_path = hub_path,
       nowcast_dates = nowcast_dates,
       states = NULL
-    ) |> mutate(horizon = target_date - nowcast_date) |> # nolint
+    ) |>
+      mutate(horizon = target_date - nowcast_date) |>
       filter(horizon >= -31, location != "CA") |>
       group_by(nowcast_date) |>
       summarise(total_sequences = sum(observation))
   ),
   tar_target(
     name = seq_counts_by_date_ca,
-    command = get_target_data( # nolint
+    command = get_target_data(
       hub_path = hub_path,
       nowcast_dates = nowcast_dates,
       states = "CA"
-    ) |> mutate(horizon = target_date - nowcast_date) |> # nolint
+    ) |>
+      mutate(horizon = target_date - nowcast_date) |>
       filter(horizon >= -31, location == "CA") |>
       group_by(nowcast_date) |>
       summarise(total_sequences = sum(observation))
@@ -65,14 +67,14 @@ load_data_targets <- list(
   # Number of sequences available for evaluation by nowcast date
   tar_target(
     name = seq_counts_by_eval_date_us,
-    command = variant_data_eval_all |> # nolint
+    command = variant_data_eval_all |>
       filter(location != "CA") |>
       group_by(nowcast_date) |>
       summarise(total_sequences = sum(oracle_value))
   ),
   tar_target(
     name = seq_counts_by_eval_date_ca,
-    command = variant_data_eval_all |> # nolint
+    command = variant_data_eval_all |>
       filter(location == "CA") |>
       group_by(nowcast_date) |>
       summarise(total_sequences = sum(oracle_value))
@@ -152,7 +154,7 @@ load_data_targets <- list(
   # submissions that failed Hub scoring (#150; targets/hub_rescore_targets.R)
   tar_target(
     name = scores_hub,
-    command = read_tsv(scores_fp) |> # nolint
+    command = read_tsv(scores_fp) |>
       filter(
         nowcast_date >= min(nowcast_dates),
         nowcast_date <= max(nowcast_dates)
@@ -161,7 +163,7 @@ load_data_targets <- list(
   # Coverage corresponding to the nowcast dates we will evaluate
   tar_target(
     name = coverage_raw,
-    command = arrow::read_parquet(coverage_fp) |> # nolint
+    command = arrow::read_parquet(coverage_fp) |>
       filter(
         nowcast_date >= min(nowcast_dates),
         nowcast_date <= max(nowcast_dates)

@@ -1,4 +1,4 @@
-fig_submission_heatmaps_targets <- list( # nolint: object_length_linter.
+fig_submission_heatmaps_targets <- list(
   # Prepare submission presence/absence data
   tar_target(
     name = submission_presence_data,
