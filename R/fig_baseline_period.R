@@ -114,6 +114,40 @@ get_srss_by_baseline_period <- function(scores_obj,
   out
 }
 
+#' Fixed x positions for baseline-period points
+#'
+#' Places each period at a fixed offset from its category (retrospective
+#' left, all dates centre, real-time right), so positions stay the same
+#' when a period is absent. `position_dodge()` instead spreads whichever
+#' periods are present, which would move the all-dates point off centre for
+#' a model with no retrospective submissions (CADPH-CATaMaran).
+#'
+#' @param category Factor or character vector of x categories.
+#' @param period Factor of baseline periods with levels
+#'   `baseline_period_levels`.
+#' @param width Numeric, total width spanned by the three periods.
+#' @returns Numeric vector of x positions.
+get_period_x <- function(category, period, width) {
+  category <- as.factor(category)
+  n_periods <- length(baseline_period_levels)
+  period_offset <- (as.integer(period) - 2) * width / n_periods
+  as.integer(category) + period_offset
+}
+
+#' Discrete-looking x scale for points placed with `get_period_x()`
+#'
+#' @param category Factor or character vector of x categories.
+#' @param ... Passed to `scale_x_continuous()`.
+#' @importFrom ggplot2 scale_x_continuous
+#' @returns ggplot2 scale
+get_period_x_scale <- function(category, ...) {
+  lvls <- levels(as.factor(category))
+  scale_x_continuous(
+    breaks = seq_along(lvls), labels = lvls,
+    limits = c(0.5, length(lvls) + 0.5), expand = c(0, 0), ...
+  )
+}
+
 #' Shared scales for the baseline-period figures
 #'
 #' Model keeps its colour and shape; the baseline period is shown by
@@ -185,7 +219,6 @@ baseline_period_scales <- function(ylim, label, show_model_legend = FALSE) {
 #'   Hub-baseline submission.
 #' @param show_model_legend Boolean indicating whether to show the model
 #'   legend.
-#' @importFrom ggplot2 position_dodge
 #' @returns ggplot object
 #' @autoglobal
 get_plot_overall_by_period <- function(scores_obj,
@@ -203,12 +236,14 @@ get_plot_overall_by_period <- function(scores_obj,
     realtime_start = realtime_start
   )
   ylim <- get_symmetric_log_limits(srss$srss, min_limit = 1.1)
+  srss$x <- get_period_x(srss$model, srss$baseline_period, width = 0.7)
   p <- ggplot(srss, aes(
-    x = model, y = srss, color = model, shape = model,
-    alpha = baseline_period, group = baseline_period
+    x = x, y = srss, color = model, shape = model,
+    alpha = baseline_period
   )) +
-    geom_point(size = 4, position = position_dodge(width = 0.7)) +
+    geom_point(size = 4) +
     baseline_period_scales(ylim, label, show_model_legend) +
+    get_period_x_scale(srss$model, name = "model") +
     get_plot_theme() +
     theme(axis.text.x = element_blank(), axis.ticks.x = element_blank())
   if (!is.null(title)) {
@@ -282,12 +317,14 @@ get_plot_by_location_by_period <- function(scores_obj,
     arrange(desc(total_seq), location) |>
     mutate(location = factor(location, levels = unique(location)))
   ylim <- get_symmetric_log_limits(srss$srss, min_limit = 1.1)
+  srss$x <- get_period_x(srss$location, srss$baseline_period, width = 0.75)
   ggplot(srss, aes(
-    x = location, y = srss, color = model, shape = model,
-    alpha = baseline_period, group = baseline_period
+    x = x, y = srss, color = model, shape = model,
+    alpha = baseline_period
   )) +
-    geom_point(size = 2.5, position = position_dodge(width = 0.75)) +
+    geom_point(size = 2.5) +
     baseline_period_scales(ylim, label, show_model_legend) +
+    get_period_x_scale(srss$location, name = "location") +
     get_plot_theme()
 }
 
