@@ -107,6 +107,23 @@ utils::globalVariables(c(
   "clade", # <extract_nowcasts>
   "location", # <get_oracle_output>
   "location", # <get_target_data>
+  "xmin", # <add_baseline_period_shading>
+  "xmax", # <add_baseline_period_shading>
+  "ymin", # <add_baseline_period_shading>
+  "ymax", # <add_baseline_period_shading>
+  "period", # <add_baseline_period_shading>
+  "target_date", # <get_srss_by_baseline_period>
+  "nowcast_date", # <get_srss_by_baseline_period>
+  "model", # <get_srss_by_baseline_period>
+  "compare_against", # <get_srss_by_baseline_period>
+  "model", # <get_plot_overall_by_period>
+  "baseline_period", # <get_plot_overall_by_period>
+  "horizon", # <get_plot_horizon_by_period>
+  "model", # <get_plot_horizon_by_period>
+  "total_seq", # <get_plot_by_location_by_period>
+  "location", # <get_plot_by_location_by_period>
+  "model", # <get_plot_by_location_by_period>
+  "baseline_period", # <get_plot_by_location_by_period>
   "clades_modeled", # <get_plot_obs_clade_freq>
   "sequences", # <get_plot_obs_clade_freq>
   "seq_clade", # <get_plot_obs_clade_freq>

@@ -18,7 +18,8 @@ get_scores_by_nowcast_date(
   k,
   l,
   output_fp = file.path("output", "figs", "overall_scores"),
-  plot_name = "scores_by_nowcast_date"
+  plot_name = "scores_by_nowcast_date",
+  legend_box = "horizontal"
 )
 }
 \arguments{
@@ -49,6 +50,9 @@ get_scores_by_nowcast_date(
 \item{output_fp}{directory to save figures}
 
 \item{plot_name}{name of the plot}
+
+\item{legend_box}{Character string, how to arrange multiple legends
+("horizontal" or "vertical").}
 }
 \value{
 ggplot object

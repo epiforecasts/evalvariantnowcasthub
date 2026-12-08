@@ -90,7 +90,6 @@ plot_targets <- list(
   fig_overall_ci_targets,
   fig_location_ci_targets,
   fig_overall_targets_no_exclusions,
-  fig_baseline_period_targets,
   fig_zoom_25A_targets,
   fig_submission_heatmaps_targets,
   supp_figs_targets

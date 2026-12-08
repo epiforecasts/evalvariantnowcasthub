@@ -4,7 +4,11 @@
 \alias{add_baseline_period_shading}
 \title{Shade the nowcast dates with a retrospective Hub-baseline}
 \usage{
-add_baseline_period_shading(p, realtime_start, label = FALSE, label_size = 3)
+add_baseline_period_shading(
+  p,
+  realtime_start = realtime_baseline_start,
+  show_legend = FALSE
+)
 }
 \arguments{
 \item{p}{ggplot object with nowcast dates on the x-axis.}
@@ -12,19 +16,16 @@ add_baseline_period_shading(p, realtime_start, label = FALSE, label_size = 3)
 \item{realtime_start}{Date, the first nowcast date with a real-time
 Hub-baseline submission.}
 
-\item{label}{Boolean indicating whether to label the two periods.}
-
-\item{label_size}{Numeric, text size of the labels.}
+\item{show_legend}{Boolean indicating whether to show a legend entry for
+the band.}
 }
 \value{
 ggplot object
 }
 \description{
-Hub-baseline nowcasts for nowcast dates before \code{realtime_start} were
-created retrospectively, using only the data available as of each nowcast
-date; from \code{realtime_start} onwards they were submitted in real time
-(#142). Adds a light grey band over the retrospective nowcast dates,
-behind the plot's existing layers, ending halfway between the last
-retrospective and the first real-time nowcast date. Optionally labels the
-two periods at the top of the panel.
+Adds a light grey band over the nowcast dates before \code{realtime_start}
+(when Hub-baseline nowcasts were created retrospectively), behind the
+plot's existing layers, ending halfway between the last retrospective and
+the first real-time nowcast date (#142). The band is mapped to \code{fill} so
+it can have a legend entry.
 }
