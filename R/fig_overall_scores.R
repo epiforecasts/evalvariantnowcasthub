@@ -1058,6 +1058,8 @@ get_by_loc_figure_smaller <- function(a, b, c,
 #' @param l L
 #' @param output_fp directory to save figures
 #' @param plot_name name of the plot
+#' @param legend_box Character string, how to arrange multiple legends
+#'   ("horizontal" or "vertical").
 #'
 #' @returns ggplot object
 get_scores_by_nowcast_date <- function(a, b, c, d, e, f, g, h, i, j, k, l,
@@ -1065,7 +1067,8 @@ get_scores_by_nowcast_date <- function(a, b, c, d, e, f, g, h, i, j, k, l,
                                          "output", "figs",
                                          "overall_scores"
                                        ),
-                                       plot_name = "scores_by_nowcast_date") {
+                                       plot_name = "scores_by_nowcast_date",
+                                       legend_box = "horizontal") {
   fig_layout <- "
   AABB
   CCDD
@@ -1086,7 +1089,7 @@ get_scores_by_nowcast_date <- function(a, b, c, d, e, f, g, h, i, j, k, l,
       tag_suffix = "",
       theme = theme(
         legend.position = "top",
-        legend.box = "horizontal",
+        legend.box = legend_box,
         legend.title = element_text(hjust = 0.5),
         plot.tag = element_text(size = 14, face = "bold")
       )
