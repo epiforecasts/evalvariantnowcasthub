@@ -73,8 +73,9 @@ plot_model_submission_heatmap <- function(submission_data,
       labels = c("TRUE" = "Submitted", "FALSE" = "Not submitted"),
       name = "Status"
     ) +
+    # Label each nowcast date (Wednesdays); weekly breaks fall on Mondays
     scale_x_date(
-      date_breaks = "1 week",
+      breaks = sort(unique(model_data$nowcast_date)),
       date_labels = "%d %b %Y"
     )
   rescored_tiles <- model_data[0, ]
@@ -141,8 +142,9 @@ plot_submission_summary <- function(submission_data,
       option = "viridis",
       name = "Number of\nModels"
     ) +
+    # Label each nowcast date (Wednesdays); weekly breaks fall on Mondays
     scale_x_date(
-      date_breaks = "1 week",
+      breaks = sort(unique(summary_data$nowcast_date)),
       date_labels = "%d %b %Y"
     ) +
     labs(
@@ -303,8 +305,9 @@ plot_eval_sequence_heatmap <- function(sequence_data,
       name = "Sequence\nCounts\n(log scale)",
       labels = scales::comma
     ) +
+    # Label each nowcast date (Wednesdays); weekly breaks fall on Mondays
     scale_x_date(
-      date_breaks = "1 week",
+      breaks = sort(unique(sequence_data$nowcast_date)),
       date_labels = "%d %b %Y"
     ) +
     labs(
