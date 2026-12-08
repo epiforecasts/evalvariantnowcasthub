@@ -314,5 +314,8 @@ utils::globalVariables(c(
   "nowcast_date", # <plot_clade_heatmap>
   "status", # <plot_clade_heatmap>
   "first_modelled", # <plot_clade_heatmap>
+  "released", # <prepare_clade_heatmap_data>
+  "first_released", # <prepare_clade_heatmap_data>
+  "fill_key", # <plot_clade_heatmap>
   NULL
 ))

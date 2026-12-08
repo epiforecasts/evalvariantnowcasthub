@@ -332,14 +332,16 @@ plot_eval_sequence_heatmap <- function(sequence_data,
 
 #' Prepare data for the heatmap of clades modelled over time
 #'
-#' For each nowcast date, classifies each clade as modelled by the Hub, in
-#' the Nextclade dataset the Hub used but not modelled, or not yet in that
-#' dataset. Shows every clade modelled during the period and every Nextstrain
-#' clade added to the Nextclade dataset during the period, so that older
-#' clades never modelled (e.g. 19A to 22F) are left out.
+#' For each nowcast date, classifies each clade the Hub modelled at any point
+#' in the period as modelled by the Hub, in a released Nextclade dataset but
+#' not modelled, or not yet in any released Nextclade dataset. A clade counts
+#' as in the Nextclade dataset from the date of the first release that
+#' includes it, whether or not the Hub was yet using that release.
 #'
 #' @param modelled_clades Data.frame from `get_modelled_clades_by_date()`.
 #' @param dataset_clades Data.frame from `get_nextclade_dataset_clades()`.
+#' @param dataset_releases Data.frame from
+#'   `get_nextclade_dataset_releases()`.
 #'
 #' @returns Data.frame with one row per nowcast date and clade and columns
 #'   nowcast_date, clade (factor), status (factor) and first_modelled
@@ -347,46 +349,42 @@ plot_eval_sequence_heatmap <- function(sequence_data,
 #'   clades first modelled after the first nowcast date).
 #' @importFrom dplyr ungroup
 #' @autoglobal
-prepare_clade_heatmap_data <- function(modelled_clades, dataset_clades) {
-  # "other" is a Hub category, not a Nextstrain clade, so is never in the
-  # dataset; treat it as always available
-  versions <- distinct(modelled_clades, nowcast_date, dataset_version)
-  first_version <- versions$dataset_version[which.min(versions$nowcast_date)]
-  added_clades <- setdiff(
-    dataset_clades$clade,
-    dataset_clades$clade[dataset_clades$dataset_version == first_version]
-  )
+prepare_clade_heatmap_data <- function(modelled_clades,
+                                       dataset_clades,
+                                       dataset_releases) {
   hub_categories <- c("recombinant", "other")
-  clades <- union(unique(modelled_clades$clade), added_clades)
+  clades <- unique(modelled_clades$clade)
   clade_levels <- c(
     sort(setdiff(clades, hub_categories)),
     intersect(hub_categories, clades)
   )
-
-  available <- inner_join(
-    versions, dataset_clades,
-    by = "dataset_version", relationship = "many-to-many"
+  # First release including each clade. "other" is a Hub category, not a
+  # Nextstrain clade, so is never in the dataset; treat it as always there
+  first_release <- inner_join(
+    dataset_clades, dataset_releases,
+    by = "dataset_version"
   ) |>
-    select(nowcast_date, clade) |>
+    group_by(clade) |>
+    summarise(first_released = min(released), .groups = "drop") |>
     bind_rows(data.frame(
-      nowcast_date = versions$nowcast_date, clade = "other",
+      clade = "other", first_released = min(dataset_releases$released),
       stringsAsFactors = FALSE
-    )) |>
-    mutate(available = TRUE)
+    ))
   modelled <- modelled_clades |>
     select(nowcast_date, clade) |>
     mutate(modelled = TRUE)
 
   tidyr::expand_grid(
-    nowcast_date = sort(versions$nowcast_date),
+    nowcast_date = sort(unique(modelled_clades$nowcast_date)),
     clade = clade_levels
   ) |>
-    left_join(available, by = c("nowcast_date", "clade")) |>
+    left_join(first_release, by = "clade") |>
     left_join(modelled, by = c("nowcast_date", "clade")) |>
     mutate(
       status = case_when(
         !is.na(modelled) ~ "Modelled by the Hub",
-        !is.na(available) ~ "In Nextclade dataset, not modelled",
+        !is.na(first_released) & first_released <= nowcast_date ~
+          "In Nextclade dataset, not modelled",
         .default = "Not yet in Nextclade dataset"
       ),
       status = factor(status, levels = c(
@@ -412,7 +410,13 @@ prepare_clade_heatmap_data <- function(modelled_clades, dataset_clades) {
 
 #' Plot the heatmap of clades modelled over time
 #'
+#' Tiles for modelled clades are coloured by the clade colours used in the
+#' other figures (gray if a clade has no colour); tiles for clades not
+#' modelled are light gray if the clade was in a released Nextclade dataset
+#' and white otherwise.
+#'
 #' @param clade_heatmap_data Data.frame from `prepare_clade_heatmap_data()`.
+#' @param plot_components List containing theme and color information.
 #' @param output_fp Character string indicating directory to save figure.
 #' @param plot_name Character string indicating name of plot.
 #'
@@ -420,59 +424,75 @@ prepare_clade_heatmap_data <- function(modelled_clades, dataset_clades) {
 #' @returns ggplot2 object
 #' @autoglobal
 plot_clade_heatmap <- function(clade_heatmap_data,
+                               plot_components,
                                output_fp = file.path(
                                  "output", "figs", "metadata", "supp"
                                ),
                                plot_name = "clades_modelled_heatmap") {
-  dates <- sort(unique(clade_heatmap_data$nowcast_date))
-  date_labels <- format(dates, "%d %b %Y")
+  clades <- levels(clade_heatmap_data$clade)
+  clade_colors <- plot_components$clade_colors[clades]
+  clade_colors[is.na(clade_colors)] <- "gray50"
+  names(clade_colors) <- clades
+  status_colors <- c(
+    "Not yet in Nextclade dataset" = "white",
+    "In Nextclade dataset, not modelled" = "gray90"
+  )
   clade_heatmap_data <- mutate(
     clade_heatmap_data,
-    nowcast_date = factor(
-      format(nowcast_date, "%d %b %Y"),
-      levels = rev(date_labels)
-    )
+    fill_key = ifelse(
+      status == "Modelled by the Hub",
+      as.character(clade), as.character(status)
+    ),
+    # First clade at the top
+    clade = factor(clade, levels = rev(clades))
   )
-  p <- ggplot(clade_heatmap_data, aes(x = clade, y = nowcast_date)) +
-    geom_tile(aes(fill = status), color = "gray70", linewidth = 0.3) +
+
+  p <- ggplot(clade_heatmap_data, aes(x = nowcast_date, y = clade)) +
+    # Width set explicitly (one week): the outline layer has one tile per
+    # clade, so ggplot cannot infer it from the spacing of the dates
+    geom_tile(
+      aes(fill = fill_key),
+      width = 7, color = "gray70", linewidth = 0.3
+    ) +
     geom_tile(
       data = filter(clade_heatmap_data, first_modelled),
       aes(linetype = "First nowcast date modelled"),
-      fill = NA, color = "black", linewidth = 0.6
+      width = 7, fill = NA, color = "black", linewidth = 0.6
     ) +
     scale_fill_manual(
-      values = c(
-        "Not yet in Nextclade dataset" = "white",
-        "In Nextclade dataset, not modelled" = "gray80",
-        "Modelled by the Hub" = "#2c7fb8"
-      ),
-      name = NULL, drop = FALSE
+      values = c(clade_colors, status_colors),
+      breaks = names(status_colors),
+      name = NULL
     ) +
     scale_linetype_manual(values = "solid", name = NULL) +
+    # Label each nowcast date (Wednesdays); weekly breaks fall on Mondays
+    scale_x_date(
+      breaks = sort(unique(clade_heatmap_data$nowcast_date)),
+      date_labels = "%d %b %Y",
+      expand = c(0, 0)
+    ) +
     guides(
       fill = guide_legend(
-        order = 1, ncol = 1, override.aes = list(color = "gray70")
+        order = 1, override.aes = list(color = "gray70")
       ),
       linetype = guide_legend(
         order = 2, override.aes = list(fill = "white")
       )
     ) +
-    labs(x = "Clade", y = "Nowcast date") +
+    labs(x = "Nowcast date", y = "Clade") +
     get_plot_theme() +
     theme(
       panel.grid = element_blank(),
-      axis.text.x = element_text(angle = 45, hjust = 1),
-      axis.text.y = element_text(size = 8),
-      legend.position = "bottom",
-      legend.box = "vertical"
+      axis.text.x = element_text(angle = 45, hjust = 1, size = 8),
+      legend.position = "bottom"
     )
 
   dir.create(output_fp, recursive = TRUE, showWarnings = FALSE)
   ggsave(
     filename = file.path(output_fp, glue::glue("{plot_name}.png")),
     plot = p,
-    width = 7,
-    height = 9,
+    width = 10,
+    height = 5,
     dpi = 300
   )
   return(p)

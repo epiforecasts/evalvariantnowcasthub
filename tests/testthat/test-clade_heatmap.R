@@ -23,7 +23,14 @@ test_that("prepare_clade_heatmap_data classifies clades on each date", {
       "24A", "recombinant", "other",
       "24A", "25A", "recombinant", "other"
     ),
-    dataset_version = c(rep("v1", 6), rep("v2", 4)),
+    dataset_version = "v1",
+    stringsAsFactors = FALSE
+  )
+  # 25A is first released in v2, between the first and second nowcast dates,
+  # and is modelled from the third
+  releases <- data.frame(
+    dataset_version = c("v1", "v2"),
+    released = as.Date(c("2024-12-20", "2025-01-05")),
     stringsAsFactors = FALSE
   )
   dataset <- data.frame(
@@ -32,17 +39,19 @@ test_that("prepare_clade_heatmap_data classifies clades on each date", {
     stringsAsFactors = FALSE
   )
 
-  out <- prepare_clade_heatmap_data(modelled, dataset)
+  out <- prepare_clade_heatmap_data(modelled, dataset, releases)
 
-  # 19A is in every dataset version but never modelled, so is left out;
-  # Hub categories come last
+  # 19A is in the dataset but never modelled, so is left out; Hub
+  # categories come last
   expect_identical(levels(out$clade), c("24A", "25A", "recombinant", "other"))
   expect_identical(nrow(out), 12L)
   status <- function(date, clade) {
     as.character(out$status[out$nowcast_date == date & out$clade == clade])
   }
   expect_identical(status(dates[1], "25A"), "Not yet in Nextclade dataset")
-  expect_identical(status(dates[2], "25A"), "Not yet in Nextclade dataset")
+  expect_identical(
+    status(dates[2], "25A"), "In Nextclade dataset, not modelled"
+  )
   expect_identical(status(dates[3], "25A"), "Modelled by the Hub")
   expect_identical(status(dates[1], "other"), "Modelled by the Hub")
   # Only clades first modelled after the first nowcast date are flagged
@@ -59,11 +68,15 @@ test_that("prepare_clade_heatmap_data marks available but unmodelled clades", {
     dataset_version = "v1",
     stringsAsFactors = FALSE
   )
+  releases <- data.frame(
+    dataset_version = "v1", released = as.Date("2024-12-20"),
+    stringsAsFactors = FALSE
+  )
   dataset <- data.frame(
     dataset_version = "v1", clade = c("24A", "24B"),
     stringsAsFactors = FALSE
   )
-  out <- prepare_clade_heatmap_data(modelled, dataset)
+  out <- prepare_clade_heatmap_data(modelled, dataset, releases)
   dropped <- out[out$nowcast_date == dates[2] & out$clade == "24B", ]
   expect_identical(
     as.character(dropped$status), "In Nextclade dataset, not modelled"

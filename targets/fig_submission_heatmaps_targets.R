@@ -27,18 +27,19 @@ fig_submission_heatmaps_targets <- list( # nolint: object_length_linter.
       plot_components()
     )
   ),
-  # Heatmap of clades modelled over time, against the Nextstrain clades
-  # available in the Nextclade dataset the Hub used
+  # Heatmap of clades modelled over time, against when each clade was first
+  # in a released Nextclade dataset
   tar_target(
     name = clade_heatmap_data,
     command = prepare_clade_heatmap_data(
       modelled_clades_by_date,
-      nextclade_dataset_clades
+      nextclade_dataset_clades,
+      nextclade_dataset_releases
     )
   ),
   tar_target(
     name = fig_clade_heatmap,
-    command = plot_clade_heatmap(clade_heatmap_data),
+    command = plot_clade_heatmap(clade_heatmap_data, plot_components()),
     format = "rds"
   ),
   # Prepare evaluation sequence count data

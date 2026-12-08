@@ -86,7 +86,7 @@ load_data_targets <- list(
     )
   ),
   # Clades modelled on each nowcast date, and the Nextstrain clades in each
-  # version of the Nextclade dataset the Hub used to assign clades
+  # release of the Nextclade dataset during the period
   tar_target(
     name = modelled_clades_by_date,
     command = get_modelled_clades_by_date(
@@ -95,9 +95,13 @@ load_data_targets <- list(
     )
   ),
   tar_target(
+    name = nextclade_dataset_releases,
+    command = get_nextclade_dataset_releases(nowcast_dates)
+  ),
+  tar_target(
     name = nextclade_dataset_clades,
     command = get_nextclade_dataset_clades(
-      modelled_clades_by_date$dataset_version
+      nextclade_dataset_releases$dataset_version
     )
   ),
   tar_target(

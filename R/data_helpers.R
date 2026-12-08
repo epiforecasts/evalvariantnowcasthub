@@ -171,6 +171,54 @@ get_modelled_clades_by_date <- function(nowcast_dates,
     purrr::list_rbind()
 }
 
+#' Get the Nextclade dataset releases covering the nowcast dates
+#'
+#' Reads the release times of the Nextclade SARS-CoV-2 dataset from its
+#' changelog and keeps the releases from the last one on or before the first
+#' nowcast date to the last nowcast date. Each release time corresponds to a
+#' tag of the nextclade_data repository.
+#'
+#' @param nowcast_dates Vector of nowcast dates.
+#' @param changelog_url Character string, URL of the dataset's changelog.
+#'
+#' @returns Data.frame with columns dataset_version (the release tag, e.g.
+#'   "2025-01-28--16-39-09Z") and released (Date of release, UTC).
+#' @autoglobal
+get_nextclade_dataset_releases <- function(
+  nowcast_dates,
+  changelog_url = file.path(
+    "https://raw.githubusercontent.com/nextstrain/nextclade_data/master",
+    "data", "nextstrain", "sars-cov-2", "wuhan-hu-1", "orfs", "CHANGELOG.md"
+  )
+) {
+  changelog <- readLines(changelog_url, warn = FALSE)
+  # Release headers, e.g. "## 2025-01-28T16:39:09Z"
+  pattern <- paste0(
+    "^## ([0-9]{4}-[0-9]{2}-[0-9]{2})",
+    "T([0-9]{2}):([0-9]{2}):([0-9]{2})Z"
+  )
+  headers <- unique(grep(pattern, changelog, value = TRUE))
+  parts <- regmatches(headers, regexec(pattern, headers))
+  releases <- data.frame(
+    dataset_version = vapply(parts, function(x) {
+      paste0(x[2], "--", x[3], "-", x[4], "-", x[5], "Z")
+    }, character(1)),
+    released = as.Date(vapply(parts, `[`, character(1), 2)),
+    stringsAsFactors = FALSE
+  )
+  nowcast_dates <- as.Date(nowcast_dates)
+  first_release <- max(
+    releases$released[releases$released <= min(nowcast_dates)]
+  )
+  releases <- releases[
+    releases$released >= first_release &
+      releases$released <= max(nowcast_dates),
+  ]
+  releases <- releases[order(releases$released), ]
+  rownames(releases) <- NULL
+  releases
+}
+
 #' Get the Nextstrain clades in each version of the Nextclade dataset
 #'
 #' Downloads the reference tree of each version of the Nextclade SARS-CoV-2
