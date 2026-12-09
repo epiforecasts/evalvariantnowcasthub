@@ -35,7 +35,12 @@ The exact versions of all R packages used to generate the results are recorded i
 
 ## Installation guide
 1. Clone the repo from `https://github.com/epiforecasts/evalvariantnowcasthub`
-2. To install the exact package versions used in the analysis, run `renv::restore()` from the project directory (this requires the [`renv`](https://rstudio.github.io/renv/) package). Alternatively, run `devtools::load_all()` within the project directory and you will be prompted to install any missing dependencies, though package versions may then differ from those used in the analysis.
+2. To install the exact package versions used in the analysis into a library isolated from your other projects, run the following from the project directory (this requires the [`renv`](https://rstudio.github.io/renv/) package):
+   ```r
+   renv::activate() # create a project-specific library and use it in this project
+   renv::restore()  # install the package versions recorded in renv.lock into it
+   ```
+   Activating first matters: without it, `renv::restore()` installs into your default library and can replace packages used by other projects. Activation adds a `.Rprofile` and an `renv/` folder (both ignored by git) so that R sessions started in the project directory use the project library; run `renv::deactivate()` to undo this. Alternatively, run `devtools::load_all()` within the project directory and you will be prompted to install any missing dependencies into your default library, though package versions may then differ from those used in the analysis.
 
 You have now installed the analysis package `evalvariantnowcasthub_0.0.0.1000` locally. This isn't necessary to run the pipeline but will ensure you have installed the required packages.
 This should take about 20 seconds to install on a recommended computer.

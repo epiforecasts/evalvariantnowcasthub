@@ -22,3 +22,5 @@ cache
 *.pdf
 *.html
 CRAN-SUBMISSION
+/renv/
+/.Rprofile
