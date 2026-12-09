@@ -116,12 +116,14 @@ utils::globalVariables(c(
   "nowcast_date", # <get_srss_by_baseline_period>
   "model", # <get_srss_by_baseline_period>
   "compare_against", # <get_srss_by_baseline_period>
+  "x", # <get_plot_overall_by_period>
   "model", # <get_plot_overall_by_period>
   "baseline_period", # <get_plot_overall_by_period>
   "horizon", # <get_plot_horizon_by_period>
   "model", # <get_plot_horizon_by_period>
   "total_seq", # <get_plot_by_location_by_period>
   "location", # <get_plot_by_location_by_period>
+  "x", # <get_plot_by_location_by_period>
   "model", # <get_plot_by_location_by_period>
   "baseline_period", # <get_plot_by_location_by_period>
   "clades_modeled", # <get_plot_obs_clade_freq>
@@ -248,6 +250,19 @@ utils::globalVariables(c(
   "total_seq", # <plot_eval_sequence_heatmap>
   "total_sequences", # <plot_eval_sequence_heatmap>
   "nowcast_date", # <plot_eval_sequence_heatmap>
+  "clade", # <prepare_clade_heatmap_data>
+  "released", # <prepare_clade_heatmap_data>
+  "nowcast_date", # <prepare_clade_heatmap_data>
+  "status", # <prepare_clade_heatmap_data>
+  "first_modelled", # <prepare_clade_heatmap_data>
+  "first_released", # <prepare_clade_heatmap_data>
+  "parent", # <prepare_clade_heatmap_data>
+  "clade", # <plot_clade_heatmap>
+  "parent", # <plot_clade_heatmap>
+  "status", # <plot_clade_heatmap>
+  "nowcast_date", # <plot_clade_heatmap>
+  "fill_key", # <plot_clade_heatmap>
+  "first_modelled", # <plot_clade_heatmap>
   "location", # <get_plot_bias_by_date>
   "nowcast_date", # <get_plot_bias_by_date>
   "model", # <get_plot_bias_by_date>

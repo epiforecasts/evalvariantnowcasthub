@@ -152,7 +152,7 @@ get_plot_scores_by_date <- function(scores,
     ) +
     xlab("") +
     guides(
-      color = "none"
+      color = guide_legend(title.position = "top", title.hjust = 0.5)
     ) +
     ylab("Average energy\nscore across clades") +
     scale_x_date(
@@ -328,7 +328,6 @@ get_plot_coverage_by_loc <- function(coverage) {
 #'
 #' @param grid Model predictions plot
 #' @param scores Energy scores plot
-#' @param coverage Prediction interval coverage plot
 #' @param plot_name name of plot
 #' @param output_fp filepath directory
 #'
@@ -336,7 +335,6 @@ get_plot_coverage_by_loc <- function(coverage) {
 #' @autoglobal
 get_fig_zoom_25A <- function(grid,
                              scores,
-                             coverage,
                              plot_name,
                              output_fp = file.path(
                                "output", "figs",
@@ -347,11 +345,9 @@ get_fig_zoom_25A <- function(grid,
   AAA
   AAA
   BBB
-  CCC
   "
 
   fig_zoom <- grid +
-    coverage +
     scores +
     plot_layout(
       design = fig_layout,
@@ -374,7 +370,7 @@ get_fig_zoom_25A <- function(grid,
   ggsave(file.path(output_fp, glue::glue("{plot_name}.png")),
     plot = fig_zoom,
     width = 8,
-    height = 14
+    height = 11.5
   )
   return(fig_zoom)
 }
