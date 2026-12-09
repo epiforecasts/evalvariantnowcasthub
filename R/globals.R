@@ -253,6 +253,14 @@ utils::globalVariables(c(
   "model", # <get_plot_bias_by_date>
   "bias", # <get_plot_bias_by_date>
   "avg_bias", # <get_plot_bias_by_date>
+  "model_id", # <get_plot_coverage_by_loc>
+  "location", # <get_plot_coverage_by_loc>
+  "interval_range", # <get_plot_coverage_by_loc>
+  "interval_coverage", # <get_plot_coverage_by_loc>
+  "empirical_coverage", # <get_plot_coverage_by_loc>
+  "90", # <get_plot_coverage_by_loc>
+  "50", # <get_plot_coverage_by_loc>
+  "interval_label", # <get_plot_coverage_by_loc>
   "model_id", # <score_hub_submission>
   "target_date", # <score_hub_submission>
   "location", # <score_hub_submission>
