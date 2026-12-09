@@ -24,7 +24,7 @@ The following models began submissions following the initial assessment period (
 
 : Table S1. Additional models that began submitting to the Hub after the initial assessment period (October 9th, 2024 to June 4th, 2025) and are therefore not evaluated in this work.
 
-# Scoring of CADPH-CATaMaran submissions
+# Scoring of CADPH-CATaMaran failed submissions
 
 CADPH-CATaMaran submitted mean nowcasts for California on 9 nowcast dates, from 2 April to 4 June 2025 (Fig. S14). The Hub scored its submissions from 2 and 16 April 2025, but scoring failed for the 7 submissions from 23 April to 4 June 2025, because each contained duplicate rows for one or two clades in which one row held the model's estimate and the other a value of zero. For this analysis, we removed only these zero-valued duplicate rows (336 rows across the 7 submissions) and scored the 7 submissions using the Hub's scoring code and the same version of the evaluation data that the Hub used for each nowcast date. We checked that this reproduced the Hub's scores for the other submissions on these nowcast dates, namely CADPH-CATaMaran's two scored submissions and all submissions from CADPH-CATaLog and LANL-CovTransformer. These scores are included in all analyses in this work, but were not added to the Hub's scores.
 
@@ -56,7 +56,7 @@ CADPH-CATaMaran submitted mean nowcasts for California on 9 nowcast dates, from 
 
 ![Fig. S13 Model nowcasts for the CADPH-CATaLog model from February 19th, 2025. Colors indicate clade, dashed vertical line indicates the nowcast date.](../output/figs/nowcasts/supp/fig_model_nowcasts_CADPH.png)
 
-![Fig. S14 Model submission coverage by location and nowcast date for each participating model. Tiles colored by model-specific colors indicate dates and locations where the model submitted a forecast. Gray tiles indicate missing submissions. Locations are ordered by the total number of final evaluation sequences (lowest at the top, highest at the bottom). CADPH-CATaMaran submitted for California on 9 nowcast dates, of which the Hub scored only 2; the 7 submissions outlined in black failed the Hub's scoring because of duplicate zero-valued rows and were scored in this analysis (see Scoring of CADPH-CATaMaran submissions).](../output/figs/metadata/supp/submission_heatmap_by_model.png)
+![Fig. S14 Model submission coverage by location and nowcast date for each participating model. Tiles colored by model-specific colors indicate dates and locations where the model submitted a forecast. Gray tiles indicate missing submissions. Locations are ordered by the total number of final evaluation sequences (lowest at the top, highest at the bottom). CADPH-CATaMaran submitted for California on 9 nowcast dates, of which the Hub scored only 2; the 7 submissions outlined in black failed the Hub's scoring because of duplicate zero-valued rows and were scored in this analysis (see Scoring of CADPH-CATaMaran failed submissions).](../output/figs/metadata/supp/submission_heatmap_by_model.png)
 
 ![Fig. S15 Summary of model submission coverage across all models. Color indicates the number of models that submitted forecasts for each location and nowcast date combination, ranging from 0 (no models) to 6 (all models). Locations are ordered by the total number of final evaluation sequences (lowest at the top, highest at the bottom).](../output/figs/metadata/supp/submission_heatmap_summary.png)
 
@@ -233,6 +233,75 @@ Hub-baseline submissions for the 25 nowcast dates before 2 April 2025 (9 October
 ![Fig. S39 Scaled relative skill overall and by horizon, separately for nowcast dates with a retrospective Hub-baseline (before 2 April 2025, left, most faded), all nowcast dates (center, dark), and nowcast dates with a real-time Hub-baseline (from 2 April 2025, right, slightly faded), for the U.S. excluding California (left) and California (right). (A & B). Scaled relative skill on the Brier score for each model, with points for nowcast dates with a retrospective Hub-baseline (left, faded), all nowcast dates (centre) and nowcast dates with a real-time Hub-baseline (right). (C & D). The same for the energy score. (E & F). Scaled relative skill on the Brier score by nowcast horizon, with one column for each set of nowcast dates and a vertical dashed line indicating horizon 0 (the nowcast date). (G & H). The same for the energy score. SRSS $<$ 1 indicates improved performance compared to the Hub-baseline; y-axes are on the log scale. Within each set of nowcast dates, the scaled relative skill is computed from pairwise comparisons on those nowcast dates only. Color and shape indicate model.](../output/figs/overall_scores/supp/overall_score_comparison_baseline_period.png)
 
 ![Fig. S40 Scaled relative skill by location on the Brier score (A) and energy score (B), as in the main text figure by location, separately for nowcast dates with a retrospective Hub-baseline (left, most faded), all nowcast dates (center, dark) and nowcast dates with a real-time Hub-baseline (right, slightly faded). Locations are shown in descending order by the total number of sequences during the assessment period. SRSS $<$ 1 indicates improved performance over the Hub-baseline; y-axes are on the log scale. Within each set of nowcast dates, the scaled relative skill is computed from pairwise comparisons on those nowcast dates only, so estimates for the real-time period rest on at most 10 nowcast dates. Color and shape indicate model.](../output/figs/overall_scores/supp/by_location_baseline_period.png)
+
+## Overlap of submissions in pairwise comparisons
+
+```{r}
+#| label: pairwise-overlap-tables
+#| echo: false
+overlap <- read.csv(
+  file.path("..", "output", "tables", "pairwise_overlap_overall.csv")
+)
+overlap_table <- function(region, caption) {
+  x <- overlap[overlap$region == region, ]
+  knitr::kable(
+    data.frame(
+      `Model 1` = x$model_1,
+      `Model 2` = x$model_2,
+      Scores = x$scores,
+      `Nowcast dates` = x$n_nowcast_dates,
+      `Target dates` = x$n_target_dates,
+      Horizons = x$n_horizons,
+      Locations = x$n_locations,
+      `Forecast units` = format(x$n_units, big.mark = ","),
+      stringsAsFactors = FALSE,
+      check.names = FALSE
+    ),
+    row.names = FALSE,
+    align = "lllrrrrr",
+    caption = caption
+  )
+}
+overlap_caption <- paste(
+  "Each row is a pair of models in the pairwise comparison from which the",
+  "overall scaled relative skill score (SRSS) is computed. Columns give the",
+  "number of nowcast dates, target dates, horizons, locations and forecast",
+  "units (combinations of location, nowcast date and target date) scored",
+  "for both models. Scores indicates whether the pair is compared on the",
+  "Brier and energy scores or, where either model submitted only mean",
+  "nowcasts, on the Brier score only; the overlap is the same for both",
+  "scores. Clades are not shown because scores are summed across clades",
+  "before the pairwise comparison and every submission includes all clades",
+  "for its nowcast date. Fig. S14 shows the locations and nowcast dates for",
+  "which each model submitted; it shows submissions rather than scored",
+  "forecast units, so the overlap for a pair of models within each location",
+  "and nowcast date can be seen by comparing that pair's panels."
+)
+```
+
+```{r}
+#| label: pairwise-overlap-us
+#| echo: false
+overlap_table(
+  "US excluding CA",
+  paste(
+    "Table S3. Overlap of scored forecast units for each pair of models in",
+    "the U.S. excluding California.", overlap_caption
+  )
+)
+```
+
+```{r}
+#| label: pairwise-overlap-ca
+#| echo: false
+overlap_table(
+  "CA",
+  paste(
+    "Table S4. Overlap of scored forecast units for each pair of models in",
+    "California.", overlap_caption
+  )
+)
+```
 
 ## Clades modelled over time
 

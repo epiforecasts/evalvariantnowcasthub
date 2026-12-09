@@ -20,6 +20,20 @@ fig_overall_targets <- list(
     command = coverage_summarised |>
       filter(location != "CA")
   ),
+  # Overlap of scored forecast units for each pair of models, used in the
+  # pairwise comparisons behind the overall SRSS
+  tar_target(
+    name = pairwise_overlap,
+    command = bind_rows(
+      get_pairwise_overlap(su_scores_ep, region = "US excluding CA"),
+      get_pairwise_overlap(su_scores_ca, region = "CA")
+    )
+  ),
+  tar_target(
+    name = csv_pairwise_overlap,
+    command = save_table_csv(pairwise_overlap, "pairwise_overlap_overall"),
+    format = "file"
+  ),
   # Overall score figures----------------------------------------------
   # Energy/Brier score on relative/absolute scores overall
   ## US----------------------------

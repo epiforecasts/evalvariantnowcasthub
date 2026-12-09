@@ -1,4 +1,9 @@
-date_breaks <- ymd(c("2024-10-07", "2025-06-02"))
+# Axis limits and breaks for plots by nowcast date. Breaks are every other
+# Wednesday nowcast date, so labels sit under the points (breaks = "2 weeks"
+# from Monday-based limits put them on Mondays); limits are padded so bars
+# at the first and last nowcast dates are not clipped.
+date_breaks <- ymd(c("2024-10-05", "2025-06-08"))
+nowcast_date_breaks <- seq(ymd("2024-10-09"), ymd("2025-06-04"), by = "2 weeks")
 
 #' Brier/Energy Relative/Overall by location
 #'
@@ -262,7 +267,7 @@ get_plot_by_nowcast_date <- function(scores_obj,
       get_plot_theme(dates = TRUE) +
       scale_x_date(
         limits = date_breaks,
-        breaks = "2 weeks",
+        breaks = nowcast_date_breaks,
         date_labels = "%d %b %Y"
       ) +
       labs(
@@ -327,7 +332,7 @@ get_plot_by_nowcast_date <- function(scores_obj,
       get_plot_theme(dates = TRUE) +
       scale_x_date(
         limits = date_breaks,
-        breaks = "2 weeks",
+        breaks = nowcast_date_breaks,
         date_labels = "%d %b %Y"
       ) +
       labs(
@@ -778,7 +783,7 @@ get_plot_seq_counts_date <- function(seq_counts_by_date) {
     xlab("") +
     scale_x_date(
       limits = date_breaks,
-      breaks = "2 weeks",
+      breaks = nowcast_date_breaks,
       date_labels = "%d %b %Y"
     ) +
     ylab("Sequences\nwithin nowcast period") +
@@ -806,7 +811,7 @@ get_plot_seq_eval_date <- function(seq_counts_by_eval_date) {
     xlab("") +
     scale_x_date(
       limits = date_breaks,
-      breaks = "2 weeks",
+      breaks = nowcast_date_breaks,
       date_labels = "%d %b %Y"
     ) +
     ylab("Sequences\n for evaluation") +
@@ -1353,7 +1358,7 @@ get_plot_avg_rel_skill_by_t <- function(scores_obj,
     get_plot_theme(dates = TRUE) +
     scale_x_date(
       limits = date_breaks,
-      breaks = "2 weeks",
+      breaks = nowcast_date_breaks,
       date_labels = "%d %b %Y"
     ) +
     labs(
@@ -1617,7 +1622,7 @@ get_heatmap_rel_skill_by_model <- function(scores_obj,
     ) +
     facet_wrap(~model) +
     scale_x_date(
-      date_breaks = "2 weeks",
+      breaks = nowcast_date_breaks,
       date_labels = "%d %b %Y"
     ) +
     labs(
@@ -1744,4 +1749,52 @@ get_distrib_rel_skill_by_model <- function(scores_obj,
     dpi = 300
   )
   return(p)
+}
+
+#' Overlap of scored forecast units for each pair of models
+#'
+#' The scaled relative skill score is built from pairwise comparisons, each
+#' computed on the forecast units (location, nowcast date and target date)
+#' scored for both models. This counts those overlapping units for every
+#' pair of models. Scores are summed over clades before the comparison, so
+#' clades do not enter the overlap.
+#'
+#' @param scores_obj Scoringutils scores object with columns model,
+#'   location, nowcast_date, target_date, brier_score and energy_score.
+#' @param region Character string labelling the region.
+#' @returns Data.frame with one row per pair of models and columns region,
+#'   model_1, model_2, scores ("Brier and energy" or "Brier only"),
+#'   n_nowcast_dates, n_target_dates, n_horizons, n_locations and n_units.
+#' @autoglobal
+get_pairwise_overlap <- function(scores_obj, region) {
+  scored <- as.data.frame(scores_obj) |>
+    filter(!is.na(brier_score)) |>
+    mutate(has_energy = !is.na(energy_score)) |>
+    select(model, location, nowcast_date, target_date, has_energy)
+  model_pairs <- utils::combn(sort(unique(scored$model)), 2, simplify = FALSE)
+  purrr::map(model_pairs, function(pair) {
+    both <- inner_join(
+      filter(scored, model == pair[1]),
+      filter(scored, model == pair[2]),
+      by = c("location", "nowcast_date", "target_date")
+    )
+    n_energy <- sum(both$has_energy.x & both$has_energy.y)
+    if (!n_energy %in% c(0, nrow(both))) {
+      cli::cli_abort(
+        "{pair[1]} and {pair[2]} overlap on energy for only some units."
+      )
+    }
+    data.frame(
+      region = region,
+      model_1 = pair[1],
+      model_2 = pair[2],
+      scores = if (n_energy > 0) "Brier and energy" else "Brier only",
+      n_nowcast_dates = dplyr::n_distinct(both$nowcast_date),
+      n_target_dates = dplyr::n_distinct(both$target_date),
+      n_horizons = dplyr::n_distinct(both$target_date - both$nowcast_date),
+      n_locations = dplyr::n_distinct(both$location),
+      n_units = nrow(both)
+    )
+  }) |>
+    purrr::list_rbind()
 }
