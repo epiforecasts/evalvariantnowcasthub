@@ -329,6 +329,22 @@ common$ratio_ci <- ifelse(
   "1 (reference)",
   sprintf("%.3f [%.3f, %.3f]", common$ratio, common$ci_lower, common$ci_upper)
 )
+# SRSS from the main analysis (Table S2), for comparison. It is computed
+# once per region and score over all forecast units, so the two California
+# Brier score sets share the same values.
+srss <- read.csv(file.path("..", "output", "tables", "ci_srss_overall.csv"))
+srss_row <- match(
+  paste(common$region, common$score_type, common$model),
+  paste(srss$region, srss$score_type, srss$model)
+)
+common$srss_ci <- ifelse(
+  common$model == "Hub-baseline",
+  "1 (reference)",
+  sprintf(
+    "%.3f [%.3f, %.3f]", srss$estimate[srss_row],
+    srss$ci_lower[srss_row], srss$ci_upper[srss_row]
+  )
+)
 # Hub-baseline first within each set, then models in increasing ratio
 ord <- order(
   match(set_label, unique(set_label)),
@@ -342,12 +358,13 @@ knitr::kable(
     ),
     Model = common$model[ord],
     `Mean score` = sprintf("%.3f", common$mean_score[ord]),
-    `Ratio to Hub-baseline [95% CI]` = common$ratio_ci[ord],
+    `Common-set ratio to Hub-baseline [95% CI]` = common$ratio_ci[ord],
+    `SRSS, main analysis [95% CI]` = common$srss_ci[ord],
     stringsAsFactors = FALSE,
     check.names = FALSE
   ),
   row.names = FALSE,
-  align = "llrr",
+  align = "llrrr",
   caption = paste(
     "Table S5. Mean score of each model on the forecast units scored by",
     "every model in the comparison (location, nowcast date and target",
@@ -357,7 +374,11 @@ knitr::kable(
     "intervals across the models within each set, from the moving block",
     "bootstrap over nowcast dates. For the California set including",
     "CADPH-CATaMaran, only bootstrap resamples containing at least one of",
-    "its nowcast dates are used."
+    "its nowcast dates are used. For comparison, the last column gives the",
+    "scaled relative skill score (SRSS) of the main analysis with its 95%",
+    "confidence interval (Table S2), computed from pairwise comparisons over",
+    "all forecast units in each region; the two California Brier score sets",
+    "therefore share the same SRSS."
   )
 )
 ```
