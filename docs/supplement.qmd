@@ -157,14 +157,13 @@ knitr::kable(
   caption = paste(
     "Table S2. Scaled relative skill score (SRSS) of each model versus the",
     "Hub-baseline, with Bonferroni simultaneous 95% confidence intervals",
-    "from a moving block bootstrap over nowcast dates (1,000 resamples,",
-    "blocks of 6 nowcast dates), for the U.S. excluding California and for",
+    "from a moving block bootstrap over nowcast dates",
+    "for the U.S. excluding California and for",
     "California, on the Brier and energy scores. SRSS < 1 indicates better",
     "performance than the Hub-baseline. Intervals hold simultaneously across",
     "the models within each region and score. Overlapping nowcast dates is",
     "the number of nowcast dates on which both the model and the Hub-baseline",
-    "were scored. The UGA-multicast Brier score interval in the U.S.",
-    "excluding California has a lower bound of 1.0004, which rounds to 1.000."
+    "were scored."
   )
 )
 ```
