@@ -4,7 +4,8 @@ fig_pred_plus_data_targets <- list(
     command = get_plot_model_pred_obs(
       model_pred_obs_df = df_summary,
       eval_seq = clean_variant_data_for_eval,
-      clades_to_plot = "25A (LP.8.1)"
+      clades_to_plot = "25A (LP.8.1)",
+      y_label = "25A predicted\nobserved frequency"
     )
   ),
   tar_target(
@@ -12,7 +13,8 @@ fig_pred_plus_data_targets <- list(
     command = get_plot_model_pred_obs(
       model_pred_obs_df = df_summary,
       eval_seq = clean_variant_data_for_eval,
-      clades_to_plot = "24F (XEC)"
+      clades_to_plot = "24F (XEC)",
+      y_label = "24F predicted\nobserved frequency"
     )
   ),
   tar_target(

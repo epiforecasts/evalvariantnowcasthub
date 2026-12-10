@@ -26,3 +26,5 @@
 ^cran-comments\.md$
 ^CRAN-SUBMISSION$
 ^[\.]?air\.toml$
+^renv\.lock$
+^renv$
