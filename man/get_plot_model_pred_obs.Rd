@@ -4,7 +4,12 @@
 \alias{get_plot_model_pred_obs}
 \title{Plot the model predicted observations vs the weekly frequencies}
 \usage{
-get_plot_model_pred_obs(model_pred_obs_df, eval_seq, clades_to_plot = NULL)
+get_plot_model_pred_obs(
+  model_pred_obs_df,
+  eval_seq,
+  clades_to_plot = NULL,
+  y_label = "Model predicted observed frequencies"
+)
 }
 \arguments{
 \item{model_pred_obs_df}{Data.frame of model predicted observed frequency
@@ -15,6 +20,8 @@ nowcast date}
 
 \item{clades_to_plot}{Vector of character strings of clades to plot,
 default is NULL which plots all of them}
+
+\item{y_label}{Character string for the y-axis title}
 }
 \value{
 ggplot object
