@@ -303,6 +303,65 @@ overlap_table(
 )
 ```
 
+## Comparison on a common set of forecast units
+
+The scaled relative skill in the main text is computed from pairwise comparisons, each on the forecast units scored for both models in the pair (Tables S3 & S4). As a secondary analysis, we restricted each comparison to the forecast units scored by every model in it, so that all models are evaluated on identical units and can be compared by their mean scores directly. For each region and score, we computed each model's mean score over this common set and its ratio to the Hub-baseline's mean score. We give Bonferroni simultaneous 95% confidence intervals for the ratio from the same moving block bootstrap over nowcast dates as Table S2, constructed on the log scale and simultaneous across the models within each set. In California, the comparison on the Brier score is shown both without and with CADPH-CATaMaran, which submitted on only 9 nowcast dates. Ratios on the common sets were close to the scaled relative skill scores in Table S2 and led to the same conclusions, except in the California set including CADPH-CATaMaran: on those 9 nowcast dates, UMass-HMLR scored slightly worse than the Hub-baseline and the confidence interval for CADPH-CATaLog included 1 (Table S5).
+
+```{r}
+#| label: common-set-table
+#| echo: false
+common <- read.csv(
+  file.path("..", "output", "tables", "common_set_mean_scores.csv")
+)
+score_label <- c(brier_score = "Brier", energy_score = "Energy")
+set_label <- paste0(
+  ifelse(common$region == "CA", "California", "U.S. excluding California"),
+  ", ", score_label[common$score_type],
+  ifelse(
+    grepl("CATaMaran", common$models_in_set, fixed = TRUE),
+    " (with CATaMaran)", ""
+  ),
+  ": ", format(common$n_units, big.mark = ","), " units, ",
+  common$n_nowcast_dates, " nowcast dates"
+)
+common$ratio_ci <- ifelse(
+  is.na(common$ci_lower),
+  "1 (reference)",
+  sprintf("%.3f [%.3f, %.3f]", common$ratio, common$ci_lower, common$ci_upper)
+)
+# Hub-baseline first within each set, then models in increasing ratio
+ord <- order(
+  match(set_label, unique(set_label)),
+  common$model != "Hub-baseline",
+  common$ratio
+)
+knitr::kable(
+  data.frame(
+    `Common set` = ifelse(
+      duplicated(set_label[ord]), "", set_label[ord]
+    ),
+    Model = common$model[ord],
+    `Mean score` = sprintf("%.3f", common$mean_score[ord]),
+    `Ratio to Hub-baseline [95% CI]` = common$ratio_ci[ord],
+    stringsAsFactors = FALSE,
+    check.names = FALSE
+  ),
+  row.names = FALSE,
+  align = "llrr",
+  caption = paste(
+    "Table S5. Mean score of each model on the forecast units scored by",
+    "every model in the comparison (location, nowcast date and target",
+    "date), and its ratio to the Hub-baseline's mean score on the same",
+    "units. Ratios below 1 indicate a lower (better) mean score than the",
+    "Hub-baseline. Confidence intervals are Bonferroni simultaneous 95%",
+    "intervals across the models within each set, from the moving block",
+    "bootstrap over nowcast dates. For the California set including",
+    "CADPH-CATaMaran, only bootstrap resamples containing at least one of",
+    "its nowcast dates are used."
+  )
+)
+```
+
 ## Clades modelled over time
 
 Fig. S41 shows which clades the Hub asked teams to model on each nowcast date, and when each of these clades first appeared in a released version of the Nextclade SARS-CoV-2 dataset, which assigns sequences to Nextstrain clades. 24F, 24G, 24H and 24I were modelled from the first nowcast date after their release. 25A was released the day before the 29 January 2025 nowcast date, after the Hub had generated that week's clade list, and was modelled from 5 February. 25B was released on 5 May 2025 but modelled only from 21 May, because the Hub continued to use the previous dataset version for the 7 and 14 May nowcast dates. Clades already in the dataset were added to or dropped from the modelled set as their frequency crossed the selection threshold (see Methods), for example 24D, which was first modelled on 26 February 2025, and 23A, which was modelled on 2 and 9 April 2025 only.
