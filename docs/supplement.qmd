@@ -16,7 +16,7 @@ output:
 The following models began submissions following the initial assessment period (October 9th, 2024 to June 4th, 2025).
 
 | Model name | Description | Citation | Data Sources | Locations | Output Type | Ensemble? |
-|----|----|----|----|----|----|----|
+|-----------|-----------|-----------|-----------|-----------|-----------|-----------|
 | `open_hier_mlr` | A Bayesian hierarchical multinomial logistic regression (MLR) model for nowcasting COVID variants using variant counts based on INSDC sequences. Regression coefficients are modeled hierarchically across locations. | Abousamra E, Figgins M, Bedford T (2024) Fitness models provide accurate short-term forecasts of SARS-CoV-2 variant frequency. PLOS Computational Biology 20(9): e1012443. https://doi.org/10.1371/journal.pcbi.1012443 | International Nucleotide Sequence Database Collaboration (INSDC) | All | Point and probabilistic | No |
 | `gisaid_hier_mlr` | A Bayesian hierarchical multinomial logistic regression (MLR) model for nowcasting COVID variants using variant counts based on GISAID sequences. Regression coefficients are modeled hierarchically across locations. | Abousamra E, Figgins M, Bedford T (2024) Fitness models provide accurate short-term forecasts of SARS-CoV-2 variant frequency. PLOS Computational Biology 20(9): e1012443. https://doi.org/10.1371/journal.pcbi.1012443 | Global Initiative on Sharing All Influenza Data (GISAID) | All | Point and probabilistic | No |
 | `ensemble` | An ensemble of the hub forecasts, created by taking an equally weighted sample of all forecasts that submit samples for a given week, using the function linear_pool from the hubEnsembles package. | https://github.com/hubverse-org/hubEnsembles/tree/main | Other model submission files | All | Point and probabilistic | No |
@@ -163,22 +163,8 @@ knitr::kable(
     "performance than the Hub-baseline. Intervals hold simultaneously across",
     "the models within each region and score. Overlapping nowcast dates is",
     "the number of nowcast dates on which both the model and the Hub-baseline",
-    "were scored. For California on the Brier score, resamples containing",
-    "none of CADPH-CATaMaran's nowcast dates were excluded",
-    paste0(
-      "(", ca_brier_kept, " of ", format(n_resamples, big.mark = ","),
-      " kept),"
-    ),
-    "so that the intervals describe the same pairwise comparison as the",
-    "reported SRSS. The UGA-multicast Brier interval in the U.S. excluding",
-    "California has a lower bound of 1.0004, which rounds to 1.000.",
-    "p-values are from two-sided permutation tests of the SRSS",
-    paste0("(", format(n_perm, big.mark = ","), " permutations,"),
-    "swapping the model's and Hub-baseline's scores within location and",
-    "nowcast date), unadjusted and Bonferroni-adjusted across the models",
-    "within each region and score. Unlike the confidence intervals, they do",
-    "not account for correlation between nowcast dates, so they may overstate",
-    "the evidence for a difference."
+    "were scored. The UGA-multicast Brier score interval in the U.S.",
+    "excluding California has a lower bound of 1.0004, which rounds to 1.000."
   )
 )
 ```
@@ -226,8 +212,6 @@ describe <- function(x, p_col) {
 
 ## Retrospective and real-time Hub-baseline submissions
 
-Hub-baseline submissions for the 25 nowcast dates before 2 April 2025 (9 October 2024 to 26 March 2025) were created retrospectively, using only the data snapshots that would have been available as of each nowcast date, and those for the 10 nowcast dates from 2 April 2025 were submitted in real time (see Methods). To show whether the model comparisons differ between these periods, Figs. S38 to S40 repeat the scaled relative skill results of the main text separately for nowcast dates with a retrospective and a real-time Hub-baseline. Within each period, the scaled relative skill is computed from pairwise comparisons on that period's nowcast dates only. The two periods also differ in their variant dynamics, in their number of nowcast dates, and, in California, in the models that submitted (CADPH-CATaMaran submitted only during the real-time period), so differences between them cannot be attributed to the Hub-baseline submission alone. \*\* Note might move this or a condensed version of it into the main text\*\*
-
 ![Fig. S38 Score comparison by nowcast date with the nowcast dates for which Hub-baseline submissions were created retrospectively shaded in grey (9 October 2024 to 26 March 2025). Stratified by the U.S. excluding California (left) and California (right). (A & B). Absolute Brier score at each nowcast date. (C & D). Scaled relative skill on the Brier score at each nowcast date. SRSS $<$ 1 indicates improved performance over the Hub-baseline, SRSS $>$ 1 indicates reduced performance. (E & F). Absolute energy score at each nowcast date. (G & H). Scaled relative skill on the energy score at each nowcast date. (I & J). Number of sequences available within the nowcast period. (K & L). Number of sequences for evaluation by nowcast date. Color indicates model.](../output/figs/overall_scores/supp/by_nowcast_date_baseline_period.png)
 
 ![Fig. S39 Scaled relative skill overall and by horizon, separately for nowcast dates with a retrospective Hub-baseline (before 2 April 2025, left, most faded), all nowcast dates (center, dark), and nowcast dates with a real-time Hub-baseline (from 2 April 2025, right, slightly faded), for the U.S. excluding California (left) and California (right). (A & B). Scaled relative skill on the Brier score for each model, with points for nowcast dates with a retrospective Hub-baseline (left, faded), all nowcast dates (centre) and nowcast dates with a real-time Hub-baseline (right). (C & D). The same for the energy score. (E & F). Scaled relative skill on the Brier score by nowcast horizon, with one column for each set of nowcast dates and a vertical dashed line indicating horizon 0 (the nowcast date). (G & H). The same for the energy score. SRSS $<$ 1 indicates improved performance compared to the Hub-baseline; y-axes are on the log scale. Within each set of nowcast dates, the scaled relative skill is computed from pairwise comparisons on those nowcast dates only. Color and shape indicate model.](../output/figs/overall_scores/supp/overall_score_comparison_baseline_period.png)
@@ -264,18 +248,11 @@ overlap_table <- function(region, caption) {
 }
 overlap_caption <- paste(
   "Each row is a pair of models in the pairwise comparison from which the",
-  "overall scaled relative skill score (SRSS) is computed. Columns give the",
-  "number of nowcast dates, target dates, horizons, locations and forecast",
-  "units (combinations of location, nowcast date and target date) scored",
-  "for both models. Scores indicates whether the pair is compared on the",
-  "Brier and energy scores or, where either model submitted only mean",
-  "nowcasts, on the Brier score only; the overlap is the same for both",
-  "scores. Clades are not shown because scores are summed across clades",
+  "overall scaled relative skill score (SRSS) is computed. Forecast units",
+  "are combinations of location, nowcast date and target date.",
+  "Clades are not shown because scores are summed across clades",
   "before the pairwise comparison and every submission includes all clades",
-  "for its nowcast date. Fig. S14 shows the locations and nowcast dates for",
-  "which each model submitted; it shows submissions rather than scored",
-  "forecast units, so the overlap for a pair of models within each location",
-  "and nowcast date can be seen by comparing that pair's panels."
+  "for its nowcast date."
 )
 ```
 
@@ -305,7 +282,7 @@ overlap_table(
 
 ## Comparison on a common set of forecast units
 
-The scaled relative skill in the main text is computed from pairwise comparisons, each on the forecast units scored for both models in the pair (Tables S3 & S4). As a secondary analysis, we restricted each comparison to the forecast units scored by every model in it, so that all models are evaluated on identical units and can be compared by their mean scores directly. For each region and score, we computed each model's mean score over this common set and its ratio to the Hub-baseline's mean score. We give Bonferroni simultaneous 95% confidence intervals for the ratio from the same moving block bootstrap over nowcast dates as Table S2, constructed on the log scale and simultaneous across the models within each set. In California, the comparison on the Brier score is shown both without and with CADPH-CATaMaran, which submitted on only 9 nowcast dates. Ratios on the common sets were close to the scaled relative skill scores in Table S2 and led to the same conclusions, except in the California set including CADPH-CATaMaran: on those 9 nowcast dates, UMass-HMLR scored slightly worse than the Hub-baseline and the confidence interval for CADPH-CATaLog included 1 (Table S5).
+The scaled relative skill in the main text is computed from pairwise comparisons, each on the forecast units scored for both models in the pair (Tables S3 & S4). As a secondary analysis, we restricted each comparison to the forecast units scored by every model in it, so that all models are evaluated on identical units and can be compared by their mean scores directly. For each region and score, we computed each model's mean score over this common set and its ratio to the Hub-baseline's mean score. We give Bonferroni simultaneous 95% confidence intervals for the ratio from the same moving block bootstrap over nowcast dates as Table S2, constructed on the log scale and simultaneous across the models within each set. In California, the comparison on the Brier score is shown both without and with CADPH-CATaMaran, which submitted on only 9 nowcast dates.
 
 ```{r}
 #| label: common-set-table
@@ -366,26 +343,14 @@ knitr::kable(
   row.names = FALSE,
   align = "llrrr",
   caption = paste(
-    "Table S5. Mean score of each model on the forecast units scored by",
-    "every model in the comparison (location, nowcast date and target",
-    "date), and its ratio to the Hub-baseline's mean score on the same",
-    "units. Ratios below 1 indicate a lower (better) mean score than the",
-    "Hub-baseline. Confidence intervals are Bonferroni simultaneous 95%",
-    "intervals across the models within each set, from the moving block",
-    "bootstrap over nowcast dates. For the California set including",
-    "CADPH-CATaMaran, only bootstrap resamples containing at least one of",
-    "its nowcast dates are used. For comparison, the last column gives the",
-    "scaled relative skill score (SRSS) of the main analysis with its 95%",
-    "confidence interval (Table S2), computed from pairwise comparisons over",
-    "all forecast units in each region; the two California Brier score sets",
-    "therefore share the same SRSS."
+    "Table S5. Mean score of each model on the common set of forecast units,",
+    "its ratio to the Hub-baseline's mean score, and the SRSS using all",
+    "forecasts (presented in the main analysis and in Table S2)."
   )
 )
 ```
 
 ## Clades modelled over time
-
-Fig. S41 shows which clades the Hub asked teams to model on each nowcast date, and when each of these clades first appeared in a released version of the Nextclade SARS-CoV-2 dataset, which assigns sequences to Nextstrain clades. 24F, 24G, 24H and 24I were modelled from the first nowcast date after their release. 25A was released the day before the 29 January 2025 nowcast date, after the Hub had generated that week's clade list, and was modelled from 5 February. 25B was released on 5 May 2025 but modelled only from 21 May, because the Hub continued to use the previous dataset version for the 7 and 14 May nowcast dates. Clades already in the dataset were added to or dropped from the modelled set as their frequency crossed the selection threshold (see Methods), for example 24D, which was first modelled on 26 February 2025, and 23A, which was modelled on 2 and 9 April 2025 only.
 
 ![Fig. S41 Clades modelled by the Hub on each nowcast date. Coloured tiles indicate clades the Hub asked teams to model, using the clade colours of the other figures. Light grey tiles indicate clades that were in a released version of the Nextclade dataset by that nowcast date but were not modelled, whether or not the Hub was yet using that version, and white tiles clades not yet in any released version. Black outlines mark the first nowcast date on which a clade was modelled, shown only for clades first modelled after the start of the assessment period. Shown are all clades modelled during the assessment period. For clades first included in a Nextclade dataset during the assessment period, the label gives the parent clade from which the clade was split, as defined by Nextstrain. In two cases the parent clade dropped out of the modelled set on the nowcast date on which the new clade was first modelled: 24B on 5 February 2025, when 25A was first modelled, and 24D on 21 May 2025, when 25B was first modelled. Recombinant and other are Hub categories and were modelled on every nowcast date.](../output/figs/metadata/supp/clades_modelled_heatmap.png)
 
