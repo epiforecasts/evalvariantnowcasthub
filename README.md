@@ -42,8 +42,12 @@ The exact versions of all R packages used to generate the results are recorded i
    ```
    Activating first matters: without it, `renv::restore()` installs into your default library and can replace packages used by other projects. Activation adds a `.Rprofile` and an `renv/` folder (both ignored by git) so that R sessions started in the project directory use the project library; run `renv::deactivate()` to undo this. Alternatively, run `devtools::load_all()` within the project directory and you will be prompted to install any missing dependencies into your default library, though package versions may then differ from those used in the analysis.
 
-You have now installed the analysis package `evalvariantnowcasthub_0.0.0.1000` locally. This isn't necessary to run the pipeline but will ensure you have installed the required packages.
-This should take about 20 seconds to install on a recommended computer.
+3. Install the analysis package itself into the project library. `renv.lock` records its dependencies but not the package, so `renv::restore()` does not install it:
+   ```r
+   install.packages(".", repos = NULL, type = "source")
+   library(evalvariantnowcasthub)
+   ```
+   This installs only `evalvariantnowcasthub_0.0.0.1000`, without changing the dependency versions restored in step 2, and should take about 20 seconds. The pipeline does not need this step, because `_targets.R` sources the functions in `R/` directly, but it lets you load the package and its documentation outside the pipeline.
 
 ## Demo and instructions for use
 To reproduce all results, simply run `targets::tar_make()` from the console in the project directory.
