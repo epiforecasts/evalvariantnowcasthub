@@ -86,6 +86,30 @@ utils::globalVariables(c(
   "location_code", # <get_clean_variant_data_ns>
   "sequences", # <get_clean_variant_data_ns>
   "display_name", # <get_clean_variant_data_ns>
+  "model", # <get_common_set_scores>
+  "location", # <get_common_set_scores>
+  "nowcast_date", # <get_common_set_scores>
+  "target_date", # <get_common_set_scores>
+  "estimate", # <get_mean_score_ratio>
+  "mean_score", # <get_mean_score_ratio>
+  "model", # <get_mean_score_ratio>
+  "boot_id", # <get_common_set_comparison>
+  "model", # <get_common_set_comparison>
+  "estimate", # <get_common_set_comparison>
+  "lower", # <get_common_set_comparison>
+  "upper", # <get_common_set_comparison>
+  "n_comparisons", # <get_common_set_comparison>
+  "crit_value", # <get_common_set_comparison>
+  "n_boot", # <get_common_set_comparison>
+  "location", # <get_common_set_comparison>
+  "nowcast_date", # <get_common_set_comparison>
+  "target_date", # <get_common_set_comparison>
+  "models_in_set", # <get_common_set_comparison>
+  "n_units", # <get_common_set_comparison>
+  "n_nowcast_dates", # <get_common_set_comparison>
+  "n_target_dates", # <get_common_set_comparison>
+  "n_locations", # <get_common_set_comparison>
+  "mean_score", # <get_common_set_comparison>
   "target_date", # <prepare_data_for_scoring>
   "nowcast_date", # <prepare_data_for_scoring>
   "horizon", # <prepare_data_for_scoring>
