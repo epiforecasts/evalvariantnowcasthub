@@ -142,3 +142,161 @@ get_target_data <- function(hub_path,
     return(subset_target_data)
   }
 }
+
+#' Get the clades modelled by the Hub on each nowcast date
+#'
+#' Reads the Hub's modelled-clades file for each nowcast date, which lists
+#' the clades teams were asked to nowcast and the version of the Nextclade
+#' dataset the Hub used to assign sequences to clades.
+#'
+#' @inheritParams get_clade_list
+#'
+#' @returns Data.frame with one row per nowcast date and modelled clade and
+#'   columns nowcast_date (Date), clade and dataset_version.
+#' @autoglobal
+get_modelled_clades_by_date <- function(nowcast_dates,
+                                        clades_by_nowcast_date_dir) {
+  purrr::map(nowcast_dates, function(nowcast_date) {
+    json_url <- glue::glue("{clades_by_nowcast_date_dir}{nowcast_date}.json")
+    clade_list <- rjson::fromJSON(
+      paste(readLines(json_url, warn = FALSE), collapse = "")
+    )
+    data.frame(
+      nowcast_date = as.Date(nowcast_date),
+      clade = clade_list$clades,
+      dataset_version = clade_list$meta$ncov$nextclade_dataset_version,
+      stringsAsFactors = FALSE
+    )
+  }) |>
+    purrr::list_rbind()
+}
+
+#' Get the parent of each Nextstrain clade
+#'
+#' Reads Nextstrain's clade definitions, in which each clade is defined by
+#' its parent clade plus defining mutations.
+#'
+#' @param url Character string, URL of the Nextstrain ncov clades.tsv file.
+#'
+#' @returns Data.frame with columns clade and parent.
+#' @autoglobal
+get_nextstrain_clade_parents <- function(
+  url = file.path(
+    "https://raw.githubusercontent.com/nextstrain/ncov/master",
+    "defaults", "clades.tsv"
+  )
+) {
+  defs <- utils::read.delim(
+    url,
+    header = FALSE, comment.char = "#", stringsAsFactors = FALSE,
+    col.names = c("clade", "gene", "site", "alt")
+  )
+  parents <- defs[defs$gene == "clade", c("clade", "site")]
+  names(parents) <- c("clade", "parent")
+  rownames(parents) <- NULL
+  parents
+}
+
+#' Get the Nextclade dataset releases covering the nowcast dates
+#'
+#' Reads the release times of the Nextclade SARS-CoV-2 dataset from its
+#' changelog and keeps the releases from the last one on or before the first
+#' nowcast date to the last nowcast date. Each release time corresponds to a
+#' tag of the nextclade_data repository.
+#'
+#' @param nowcast_dates Vector of nowcast dates.
+#' @param changelog_url Character string, URL of the dataset's changelog.
+#'
+#' @returns Data.frame with columns dataset_version (the release tag, e.g.
+#'   "2025-01-28--16-39-09Z") and released (Date of release, UTC).
+#' @autoglobal
+get_nextclade_dataset_releases <- function(
+  nowcast_dates,
+  changelog_url = file.path(
+    "https://raw.githubusercontent.com/nextstrain/nextclade_data/master",
+    "data", "nextstrain", "sars-cov-2", "wuhan-hu-1", "orfs", "CHANGELOG.md"
+  )
+) {
+  changelog <- readLines(changelog_url, warn = FALSE)
+  # Release headers, e.g. "## 2025-01-28T16:39:09Z"
+  pattern <- paste0(
+    "^## ([0-9]{4}-[0-9]{2}-[0-9]{2})",
+    "T([0-9]{2}):([0-9]{2}):([0-9]{2})Z"
+  )
+  headers <- unique(grep(pattern, changelog, value = TRUE))
+  parts <- regmatches(headers, regexec(pattern, headers))
+  releases <- data.frame(
+    dataset_version = vapply(parts, function(x) {
+      paste0(x[2], "--", x[3], "-", x[4], "-", x[5], "Z")
+    }, character(1)),
+    released = as.Date(vapply(parts, `[`, character(1), 2)),
+    stringsAsFactors = FALSE
+  )
+  nowcast_dates <- as.Date(nowcast_dates)
+  first_release <- max(
+    releases$released[releases$released <= min(nowcast_dates)]
+  )
+  releases <- releases[
+    releases$released >= first_release &
+      releases$released <= max(nowcast_dates),
+  ]
+  releases <- releases[order(releases$released), ]
+  rownames(releases) <- NULL
+  releases
+}
+
+#' Get the Nextstrain clades in each version of the Nextclade dataset
+#'
+#' Downloads the reference tree of each version of the Nextclade SARS-CoV-2
+#' dataset and lists the clades assigned to its nodes, i.e. the clades that
+#' sequences could be assigned to with that version.
+#'
+#' @param dataset_versions Character vector of Nextclade dataset versions,
+#'   which are tags of the nextclade_data repository, e.g.
+#'   "2025-01-28--16-39-09Z".
+#' @param base_url Character string, URL of the nextclade_data repository's
+#'   raw files.
+#' @param dataset_path Character string, path of the dataset within the
+#'   repository.
+#'
+#' @returns Data.frame with columns dataset_version and clade.
+#' @autoglobal
+get_nextclade_dataset_clades <- function(
+  dataset_versions,
+  base_url = "https://raw.githubusercontent.com/nextstrain/nextclade_data",
+  dataset_path = file.path(
+    "data", "nextstrain", "sars-cov-2", "wuhan-hu-1", "orfs"
+  )
+) {
+  purrr::map(unique(dataset_versions), function(version) {
+    tree_url <- file.path(base_url, version, dataset_path, "tree.json")
+    tree <- rjson::fromJSON(
+      paste(readLines(tree_url, warn = FALSE), collapse = "")
+    )
+    data.frame(
+      dataset_version = version,
+      clade = get_tree_clades(tree$tree),
+      stringsAsFactors = FALSE
+    )
+  }) |>
+    purrr::list_rbind()
+}
+
+#' List the clades assigned to the nodes of a Nextstrain tree
+#'
+#' Walks the tree iteratively, as it is too deep to recurse.
+#'
+#' @param tree List, the root node of a Nextstrain (Auspice) JSON tree.
+#'
+#' @returns Sorted character vector of unique clade_membership values.
+get_tree_clades <- function(tree) {
+  to_visit <- list(tree)
+  clades <- character()
+  while (length(to_visit) > 0) {
+    node <- to_visit[[length(to_visit)]]
+    to_visit[[length(to_visit)]] <- NULL
+    clades <- c(clades, node$node_attrs$clade_membership$value)
+    to_visit <- c(to_visit, node$children)
+  }
+  sort(unique(clades))
+}

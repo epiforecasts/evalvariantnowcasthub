@@ -2,23 +2,37 @@ fig_overall_targets <- list(
   # Separate CA scores and other scores
   tar_target(
     name = su_scores_ca,
-    command = su_scores_all |> # nolint
+    command = su_scores_all |>
       filter(location == "CA")
   ),
   tar_target(
     name = su_scores_ep,
-    command = su_scores_all |> # nolint
+    command = su_scores_all |>
       filter(location != "CA")
   ),
   tar_target(
     name = coverage_summarised_ca,
-    command = coverage_summarised |> # nolint
+    command = coverage_summarised |>
       filter(location == "CA")
   ),
   tar_target(
     name = coverage_summarised_ep,
-    command = coverage_summarised |> # nolint
+    command = coverage_summarised |>
       filter(location != "CA")
+  ),
+  # Overlap of scored forecast units for each pair of models, used in the
+  # pairwise comparisons behind the overall SRSS
+  tar_target(
+    name = pairwise_overlap,
+    command = bind_rows(
+      get_pairwise_overlap(su_scores_ep, region = "US excluding CA"),
+      get_pairwise_overlap(su_scores_ca, region = "CA")
+    )
+  ),
+  tar_target(
+    name = csv_pairwise_overlap,
+    command = save_table_csv(pairwise_overlap, "pairwise_overlap_overall"),
+    format = "file"
   ),
   # Overall score figures----------------------------------------------
   # Energy/Brier score on relative/absolute scores overall
@@ -224,6 +238,39 @@ fig_overall_targets <- list(
     )
   ),
 
+
+  # Version of the SRSS panels split by Hub-baseline period (#142): overall,
+  # retrospective-baseline and real-time-baseline nowcast dates
+  tar_target(
+    name = overall_scores_baseline_period_fig,
+    command = save_baseline_period_figure(
+      plots = list(
+        get_plot_overall_by_period(
+          su_scores_ep, "brier_score",
+          title = "US excluding CA"
+        ),
+        get_plot_overall_by_period(
+          su_scores_ca, "brier_score",
+          title = "CA", show_model_legend = TRUE
+        ),
+        get_plot_overall_by_period(su_scores_ep, "energy_score"),
+        get_plot_overall_by_period(su_scores_ca, "energy_score"),
+        get_plot_horizon_by_period(su_scores_ep, "brier_score"),
+        get_plot_horizon_by_period(su_scores_ca, "brier_score"),
+        get_plot_horizon_by_period(su_scores_ep, "energy_score"),
+        get_plot_horizon_by_period(su_scores_ca, "energy_score")
+      ),
+      design = "
+      AB
+      CD
+      EF
+      GH",
+      plot_name = "overall_score_comparison_baseline_period",
+      width = 16, height = 15
+    ),
+    format = "rds"
+  ),
+
   # Supplement absolute score by horizon
   tar_target(
     name = abs_horizon_fig,
@@ -326,6 +373,27 @@ fig_overall_targets <- list(
     )
   ),
 
+  # Version of the SRSS panels split by Hub-baseline period (#142)
+  tar_target(
+    name = by_loc_baseline_period_fig,
+    command = save_baseline_period_figure(
+      plots = list(
+        get_plot_by_location_by_period(
+          su_scores_all, seq_counts_by_loc, "brier_score",
+          show_model_legend = TRUE
+        ),
+        get_plot_by_location_by_period(
+          su_scores_all, seq_counts_by_loc, "energy_score"
+        )
+      ),
+      design = "
+      A
+      B",
+      plot_name = "by_location_baseline_period",
+      width = 16, height = 10
+    ),
+    format = "rds"
+  ),
   # By nowcast date ------------------------------------------------
   ## US ---------------------------------------------
   tar_target(
@@ -430,6 +498,32 @@ fig_overall_targets <- list(
       l = plot_seq_by_eval_date_ca,
       plot_name = "by_nowcast_date"
     )
+  ),
+  # Version with the retrospective Hub-baseline period shaded (#142)
+  tar_target(
+    name = by_nowcast_date_baseline_period_fig,
+    command = {
+      panels <- list(
+        abs_brier_nowcast_date, abs_brier_nowcast_date_ca,
+        rel_skill_brier_nowcast_date, rel_skill_brier_nowcast_date_ca,
+        abs_energy_nowcast_date, abs_energy_nowcast_date_ca,
+        rel_skill_energy_nowcast_date, rel_skill_energy_nowcast_date_ca,
+        plot_seq_counts_by_date_us, plot_seq_counts_by_date_ca,
+        plot_seq_by_eval_date_us, plot_seq_by_eval_date_ca
+      )
+      shaded <- lapply(seq_along(panels), function(i) {
+        add_baseline_period_shading(panels[[i]], show_legend = i == 2)
+      })
+      get_scores_by_nowcast_date(
+        a = shaded[[1]], b = shaded[[2]], c = shaded[[3]], d = shaded[[4]],
+        e = shaded[[5]], f = shaded[[6]], g = shaded[[7]], h = shaded[[8]],
+        i = shaded[[9]], j = shaded[[10]], k = shaded[[11]], l = shaded[[12]],
+        output_fp = file.path("output", "figs", "overall_scores", "supp"),
+        plot_name = "by_nowcast_date_baseline_period",
+        legend_box = "vertical"
+      )
+    },
+    format = "rds"
   ),
 
   # Supplemental figures that are related---------------------------------

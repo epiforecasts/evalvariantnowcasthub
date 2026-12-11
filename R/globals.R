@@ -86,6 +86,30 @@ utils::globalVariables(c(
   "location_code", # <get_clean_variant_data_ns>
   "sequences", # <get_clean_variant_data_ns>
   "display_name", # <get_clean_variant_data_ns>
+  "model", # <get_common_set_scores>
+  "location", # <get_common_set_scores>
+  "nowcast_date", # <get_common_set_scores>
+  "target_date", # <get_common_set_scores>
+  "estimate", # <get_mean_score_ratio>
+  "mean_score", # <get_mean_score_ratio>
+  "model", # <get_mean_score_ratio>
+  "boot_id", # <get_common_set_comparison>
+  "model", # <get_common_set_comparison>
+  "estimate", # <get_common_set_comparison>
+  "lower", # <get_common_set_comparison>
+  "upper", # <get_common_set_comparison>
+  "n_comparisons", # <get_common_set_comparison>
+  "crit_value", # <get_common_set_comparison>
+  "n_boot", # <get_common_set_comparison>
+  "location", # <get_common_set_comparison>
+  "nowcast_date", # <get_common_set_comparison>
+  "target_date", # <get_common_set_comparison>
+  "models_in_set", # <get_common_set_comparison>
+  "n_units", # <get_common_set_comparison>
+  "n_nowcast_dates", # <get_common_set_comparison>
+  "n_target_dates", # <get_common_set_comparison>
+  "n_locations", # <get_common_set_comparison>
+  "mean_score", # <get_common_set_comparison>
   "target_date", # <prepare_data_for_scoring>
   "nowcast_date", # <prepare_data_for_scoring>
   "horizon", # <prepare_data_for_scoring>
@@ -107,6 +131,25 @@ utils::globalVariables(c(
   "clade", # <extract_nowcasts>
   "location", # <get_oracle_output>
   "location", # <get_target_data>
+  "xmin", # <add_baseline_period_shading>
+  "xmax", # <add_baseline_period_shading>
+  "ymin", # <add_baseline_period_shading>
+  "ymax", # <add_baseline_period_shading>
+  "period", # <add_baseline_period_shading>
+  "target_date", # <get_srss_by_baseline_period>
+  "nowcast_date", # <get_srss_by_baseline_period>
+  "model", # <get_srss_by_baseline_period>
+  "compare_against", # <get_srss_by_baseline_period>
+  "x", # <get_plot_overall_by_period>
+  "model", # <get_plot_overall_by_period>
+  "baseline_period", # <get_plot_overall_by_period>
+  "horizon", # <get_plot_horizon_by_period>
+  "model", # <get_plot_horizon_by_period>
+  "total_seq", # <get_plot_by_location_by_period>
+  "location", # <get_plot_by_location_by_period>
+  "x", # <get_plot_by_location_by_period>
+  "model", # <get_plot_by_location_by_period>
+  "baseline_period", # <get_plot_by_location_by_period>
   "clades_modeled", # <get_plot_obs_clade_freq>
   "sequences", # <get_plot_obs_clade_freq>
   "seq_clade", # <get_plot_obs_clade_freq>
@@ -231,6 +274,19 @@ utils::globalVariables(c(
   "total_seq", # <plot_eval_sequence_heatmap>
   "total_sequences", # <plot_eval_sequence_heatmap>
   "nowcast_date", # <plot_eval_sequence_heatmap>
+  "clade", # <prepare_clade_heatmap_data>
+  "released", # <prepare_clade_heatmap_data>
+  "nowcast_date", # <prepare_clade_heatmap_data>
+  "status", # <prepare_clade_heatmap_data>
+  "first_modelled", # <prepare_clade_heatmap_data>
+  "first_released", # <prepare_clade_heatmap_data>
+  "parent", # <prepare_clade_heatmap_data>
+  "clade", # <plot_clade_heatmap>
+  "parent", # <plot_clade_heatmap>
+  "status", # <plot_clade_heatmap>
+  "nowcast_date", # <plot_clade_heatmap>
+  "fill_key", # <plot_clade_heatmap>
+  "first_modelled", # <plot_clade_heatmap>
   "location", # <get_plot_bias_by_date>
   "nowcast_date", # <get_plot_bias_by_date>
   "model", # <get_plot_bias_by_date>
@@ -317,5 +373,28 @@ utils::globalVariables(c(
   "p_value", # <get_permutation_pvalues>
   "p_bonferroni", # <get_permutation_pvalues>
   "exchange_unit", # <format_perm_table>
+  "brier_score", # <get_pairwise_overlap>
+  "energy_score", # <get_pairwise_overlap>
+  "model", # <get_pairwise_overlap>
+  "location", # <get_pairwise_overlap>
+  "nowcast_date", # <get_pairwise_overlap>
+  "target_date", # <get_pairwise_overlap>
+  "has_energy", # <get_pairwise_overlap>
+  "nowcast_date", # <prepare_clade_heatmap_data>
+  "dataset_version", # <prepare_clade_heatmap_data>
+  "clade", # <prepare_clade_heatmap_data>
+  "available", # <prepare_clade_heatmap_data>
+  "modelled", # <prepare_clade_heatmap_data>
+  "status", # <prepare_clade_heatmap_data>
+  "first_modelled", # <prepare_clade_heatmap_data>
+  "clade", # <plot_clade_heatmap>
+  "nowcast_date", # <plot_clade_heatmap>
+  "status", # <plot_clade_heatmap>
+  "first_modelled", # <plot_clade_heatmap>
+  "released", # <prepare_clade_heatmap_data>
+  "first_released", # <prepare_clade_heatmap_data>
+  "fill_key", # <plot_clade_heatmap>
+  "parent", # <prepare_clade_heatmap_data>
+  "parent", # <plot_clade_heatmap>
   NULL
 ))

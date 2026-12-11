@@ -1,3 +1,39 @@
+#' Break hyphenated model names over two lines for facet strips
+#'
+#' @param x Character vector of model names
+#'
+#' @returns Character vector with the first hyphen followed by a line break
+wrap_model_names <- function(x) {
+  sub("-", "-\n", x, fixed = TRUE)
+}
+
+#' Date scale shared by the Figure 5 panels
+#'
+#' Ticks every two weeks labelled by day and month only, so labels from
+#' neighbouring facets do not overlap. The year is given in the axis title
+#' (see `get_target_date_xlab()`).
+#'
+#' @param date_limits Vector of two dates giving the x-axis limits
+#'
+#' @returns A ggplot2 date scale
+scale_x_target_date <- function(date_limits) {
+  scale_x_date(
+    limits = date_limits,
+    date_breaks = "2 weeks",
+    date_labels = "%d %b"
+  )
+}
+
+#' X-axis title for the Figure 5 panels, giving the year(s) spanned
+#'
+#' @inheritParams scale_x_target_date
+#'
+#' @returns Character string
+get_target_date_xlab <- function(date_limits) {
+  years <- unique(format(as.Date(date_limits), "%Y"))
+  paste0("Target date (", paste(years, collapse = "-"), ")")
+}
+
 #' Plot the model predicted observations vs the weekly frequencies
 #'
 #' @param model_pred_obs_df Data.frame of model predicted observed frequency
@@ -6,11 +42,14 @@
 #'   nowcast date
 #' @param clades_to_plot Vector of character strings of clades to plot,
 #'   default is NULL which plots all of them
+#' @param y_label Character string for the y-axis title
 #'
 #' @returns ggplot object
 get_plot_model_pred_obs <- function(model_pred_obs_df,
                                     eval_seq,
-                                    clades_to_plot = NULL) {
+                                    clades_to_plot = NULL,
+                                    y_label =
+                                      "Model predicted observed frequencies") {
   if (!is.null(clades_to_plot)) {
     model_pred_obs_df <- filter(
       model_pred_obs_df,
@@ -53,7 +92,10 @@ get_plot_model_pred_obs <- function(model_pred_obs_df,
         color = clades_modeled
       ), size = 0.5
     ) +
-    facet_grid(rows = vars(model_id), cols = vars(location)) +
+    facet_grid(
+      rows = vars(model_id), cols = vars(location),
+      labeller = labeller(model_id = wrap_model_names)
+    ) +
     get_plot_theme(dates = TRUE) +
     scale_color_manual(
       name = "Clade",
@@ -64,18 +106,18 @@ get_plot_model_pred_obs <- function(model_pred_obs_df,
       values = plot_comps$clade_colors
     ) +
     xlab("") +
-    ylab("Model predicted observed frequencies") +
-    theme(axis.title = element_text(size = 10)) +
+    ylab(y_label) +
+    theme(
+      axis.title = element_text(size = 12),
+      axis.text.x = element_blank(),
+      strip.text.y = element_text(angle = 0, size = 10)
+    ) +
     guides(
       fill = "none",
       color = "none"
     ) +
-    theme(axis.text.x = element_blank()) +
-    scale_x_date(
-      limits = c(min(eval_seq$date), max(eval_seq$date)),
-      date_breaks = "1 week",
-      date_labels = "%d %b %Y"
-    ) +
+    scale_y_continuous(breaks = c(0, 0.5, 1)) +
+    scale_x_target_date(c(min(eval_seq$date), max(eval_seq$date))) +
     geom_vline(aes(xintercept = ymd(nowcast_date)),
       linetype = "dashed"
     )
@@ -104,13 +146,16 @@ get_plot_seq_count <- function(eval_seq,
     ) +
     facet_wrap(~location, ncol = 3) +
     get_plot_theme(dates = TRUE) +
-    theme(axis.title = element_text(size = 10)) +
     scale_fill_manual(
       name = "Clade",
       values = plot_comps$clade_colors
     ) +
     xlab("") +
     ylab("Sequence counts\nfor evaluation") +
+    theme(
+      axis.title = element_text(size = 12),
+      axis.text.x = element_text(angle = 0, hjust = 0.5, vjust = 1)
+    ) +
     guides(
       fill = guide_legend(
         title.position = "left",
@@ -118,11 +163,7 @@ get_plot_seq_count <- function(eval_seq,
         nrow = 3
       )
     ) +
-    scale_x_date(
-      limits = c(min(eval_seq$date), max(eval_seq$date)),
-      date_breaks = "1 week",
-      date_labels = "%d %b %Y"
-    ) +
+    scale_x_target_date(c(min(eval_seq$date), max(eval_seq$date))) +
     geom_vline(aes(xintercept = ymd(nowcast_date)),
       linetype = "dashed"
     )
@@ -158,9 +199,12 @@ get_plot_scores_over_time <- function(scores,
     )) +
     facet_wrap(~location, ncol = 3) +
     get_plot_theme(dates = TRUE) +
-    theme(axis.title = element_text(size = 11)) +
-    xlab("") +
-    ylab("Energy score") +
+    theme(
+      axis.title = element_text(size = 12),
+      axis.text.x = element_text(angle = 0, hjust = 0.5, vjust = 1)
+    ) +
+    xlab(get_target_date_xlab(range(scores_filtered$target_date))) +
+    ylab("Weekly mean\nenergy score") +
     guides(
       color = guide_legend(
         title.position = "top",
@@ -172,14 +216,7 @@ get_plot_scores_over_time <- function(scores,
       name = "Model",
       values = plot_comps$model_colors
     ) +
-    scale_x_date(
-      limits = c(
-        min(scores_filtered$target_date),
-        max(scores_filtered$target_date)
-      ),
-      date_breaks = "1 week",
-      date_labels = "%d %b %Y"
-    ) +
+    scale_x_target_date(range(scores_filtered$target_date)) +
     geom_vline(aes(xintercept = ymd(nowcast_date)),
       linetype = "dashed"
     )
@@ -319,9 +356,13 @@ get_fig_preds <- function(faceted_preds,
   fig_layout <- "
   AAA
   AAA
+  AAA
+  BBB
   BBB
   BBB
   CCC
+  CCC
+  DDD
   DDD"
 
   fig_preds <- faceted_preds +
@@ -349,7 +390,7 @@ get_fig_preds <- function(faceted_preds,
   ggsave(file.path(output_fp, glue::glue("{plot_name}.png")),
     plot = fig_preds,
     width = 8,
-    height = 10
+    height = 11
   )
   return(fig_preds)
 }
