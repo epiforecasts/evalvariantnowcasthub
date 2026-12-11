@@ -13,11 +13,10 @@ output:
 
 # S1 Text. Additional models not evaluated in this work
 
-
 The following models began submissions following the initial assessment period (October 9th, 2024 to June 4th, 2025).
 
 | Model name | Description | Citation | Data Sources | Locations | Output Type | Ensemble? |
-|-----------|-----------|-----------|-----------|-----------|-----------|-----------|
+|----|----|----|----|----|----|----|
 | `open_hier_mlr` | A Bayesian hierarchical multinomial logistic regression (MLR) model for nowcasting COVID variants using variant counts based on INSDC sequences. Regression coefficients are modeled hierarchically across locations. | Abousamra E, Figgins M, Bedford T (2024) Fitness models provide accurate short-term forecasts of SARS-CoV-2 variant frequency. PLOS Computational Biology 20(9): e1012443. https://doi.org/10.1371/journal.pcbi.1012443 | International Nucleotide Sequence Database Collaboration (INSDC) | All | Point and probabilistic | No |
 | `gisaid_hier_mlr` | A Bayesian hierarchical multinomial logistic regression (MLR) model for nowcasting COVID variants using variant counts based on GISAID sequences. Regression coefficients are modeled hierarchically across locations. | Abousamra E, Figgins M, Bedford T (2024) Fitness models provide accurate short-term forecasts of SARS-CoV-2 variant frequency. PLOS Computational Biology 20(9): e1012443. https://doi.org/10.1371/journal.pcbi.1012443 | Global Initiative on Sharing All Influenza Data (GISAID) | All | Point and probabilistic | No |
 | `ensemble` | An ensemble of the hub forecasts, created by taking an equally weighted sample of all forecasts that submit samples for a given week, using the function linear_pool from the hubEnsembles package. | https://github.com/hubverse-org/hubEnsembles/tree/main | Other model submission files | All | Point and probabilistic | No |
@@ -26,7 +25,6 @@ The following models began submissions following the initial assessment period (
 : Table S1. Additional models that began submitting to the Hub after the initial assessment period (October 9th, 2024 to June 4th, 2025) and are therefore not evaluated in this work.
 
 # S2 Text. Uncertainty quantification for model comparisons
-
 
 ```{r}
 #| label: uq-setup
@@ -139,7 +137,6 @@ describe <- function(x, p_col) {
 
 # S3 Text. Overlap of submissions in pairwise comparisons
 
-
 ```{r}
 #| label: pairwise-overlap-tables
 #| echo: false
@@ -202,7 +199,6 @@ overlap_table(
 
 # S4 Text. Identifiability of model misspecification at observed sequencing volumes
 
-
 To assess how well the evaluation can distinguish a correctly specified model from a misspecified one at the sequencing volumes observed in the Hub, we carried out a simulation study in which the true clade proportions and underlying model and parameters used to generate them are known.
 
 **Ground truth data generating model**
@@ -235,11 +231,9 @@ Most of the ability to distinguish the models came from target dates on or after
 
 # S5 Text. Scoring of CADPH-CATaMaran failed submissions
 
-
 CADPH-CATaMaran submitted mean nowcasts for California on 9 nowcast dates, from 2 April to 4 June 2025 (Fig. S33). The Hub scored its submissions from 2 and 16 April 2025, but scoring failed for the 7 submissions from 23 April to 4 June 2025, because each contained duplicate rows for one or two clades in which one row held the model's estimate and the other a value of zero. For this analysis, we removed only these zero-valued duplicate rows (336 rows across the 7 submissions) and scored the 7 submissions using the Hub's scoring code and the same version of the evaluation data that the Hub used for each nowcast date. We checked that this reproduced the Hub's scores for the other submissions on these nowcast dates, namely CADPH-CATaMaran's two scored submissions and all submissions from CADPH-CATaLog and LANL-CovTransformer. These scores are included in all analyses in this work, but were not added to the Hub's scores.
 
 # S6 Text. Comparison on a common set of forecast units
-
 
 The scaled relative skill in the main text is computed from pairwise comparisons, each on the forecast units scored for both models in the pair (Tables S3 & S4). As a secondary analysis, we restricted each comparison to the forecast units scored by every model in it, so that all models are evaluated on identical units and can be compared by their mean scores directly. For each region and score, we computed each model's mean score over this common set and its ratio to the Hub-baseline's mean score. We give Bonferroni simultaneous 95% confidence intervals for the ratio from the same moving block bootstrap over nowcast dates as Table S2, constructed on the log scale and simultaneous across the models within each set. In California, the comparison on the Brier score is shown both without and with CADPH-CATaMaran, which submitted on only 9 nowcast dates.
 
