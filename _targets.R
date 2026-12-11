@@ -77,6 +77,7 @@ analysis_targets <- list(
   bootstrap_targets,
   bootstrap_location_targets,
   permutation_targets,
+  identifiability_targets,
   common_set_targets
 )
 

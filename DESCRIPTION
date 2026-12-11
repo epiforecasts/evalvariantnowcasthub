@@ -36,6 +36,7 @@ Imports:
   lubridate,
   patchwork,
   tidybayes,
+  scoringRules,
   stringr,
   yaml
 Suggests:
@@ -47,6 +48,7 @@ Suggests:
     usethis,
     withr,
     knitr,
+    nnet,
     purrr,
     roxyglobals
 Encoding: UTF-8
