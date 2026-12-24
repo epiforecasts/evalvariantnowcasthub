@@ -1,0 +1,105 @@
+---
+title: "Sections removed from the supplement"
+format: docx
+editor: visual
+bibliography: ref.bib
+csl: vancouver.csl
+---
+
+This file keeps sections that were removed from `supplement.qmd`, for reference. They are not part of the paper or its supplement. Figure and table numbers refer to the supplement at the time of removal.
+
+# Permutation testing
+
+*Removed from S2 Text (#167) so that the paper uses a single approach to uncertainty quantification, the moving block bootstrap. The analysis code is in `R/permutation_test.R` and `targets/permutation_targets.R`. The table below is the former Table S2, with the permutation p-values.*
+
+```{r}
+#| label: setup
+#| echo: false
+ci_overall <- read.csv(
+  file.path("..", "output", "tables", "ci_srss_overall.csv")
+)
+perm_overall <- read.csv(
+  file.path("..", "output", "tables", "permutation_srss_overall.csv")
+)
+n_perm <- max(perm_overall$n_perm)
+```
+
+To test whether each model's overall performance differed from the Hub-baseline's, we also carried out a permutation test of each model's overall SRSS, similar to the permutation tests described in Ray et al. [@Ray2018]. Under the null hypothesis that a model and the Hub-baseline perform equally well, their scores are exchangeable: swapping the two models' scores should not systematically change the SRSS. We defined each combination of location and nowcast date as an exchange unit. In each of `r format(n_perm, big.mark = ",")` permutations, we kept all location and nowcast date units and, independently for each unit, swapped the model's and the Hub-baseline's scores with probability 0.5 (for every target date on which both were scored). This draws `r format(n_perm, big.mark = ",")` of the $2^U$ possible relabellings of the $U$ units. Swapping all target dates of a unit together preserves the correlation across horizons within a nowcast date. We note that this approach, unlike block bootstrapping, does not preserve correlation between locations within a nowcast date or between consecutive nowcast dates. We then recomputed the SRSS using the full pairwise comparison across all models, as for the point estimates and the bootstrap. The two-sided p-value is the proportion of permutations in which the absolute log SRSS was at least as large as the observed absolute log SRSS, computed as $(1 + k)/(1 + n)$ for $k$ such permutations out of $n$, so that it is never zero (the smallest attainable p-value is `r format(signif(1 / (1 + n_perm), 1), scientific = FALSE)`). We report unadjusted p-values and Bonferroni-adjusted p-values. The adjusted p-values are the unadjusted p-values multiplied by the number of models tested within each region and score, capped at 1, to correct for multiple comparisons, in the same vein as the Bonferroni confidence intervals derived from block bootstrapping (Table S2). In California, which is a single location, the exchange units are the nowcast dates.
+
+The permutation test and the bootstrap address different questions. The bootstrap estimates how much the SRSS would vary had the evaluation covered a different set of nowcast dates from the same season, whereas the permutation test asks whether, among the nowcasts actually made, a model's scores are more consistently better or worse than the Hub-baseline's than would be expected if the two models were interchangeable. Unlike the moving block bootstrap, the permutation test treats the exchange units as independent. It therefore does not account for correlation in relative performance between nowcast dates, for example a model performing worse than the Hub-baseline over several consecutive weeks during the emergence of a new variant, nor for correlation across locations within a nowcast date. As acknowledged for a similar permutation test comparing infectious disease forecasting methods [@Ray2018], the p-values may therefore overstate the evidence for a difference in performance, and a model can have a small p-value even when its bootstrap confidence interval includes 1. We therefore treat the bootstrap confidence intervals as the primary measure of uncertainty and the permutation tests as complementary.
+
+```{r}
+#| label: srss-ci-table
+#| echo: false
+srss_ci <- read.csv(file.path("..", "output", "tables", "ci_srss_overall.csv"))
+srss_ci <- merge(
+  srss_ci,
+  perm_overall[, c("region", "score_type", "model", "p_value", "p_bonferroni")],
+  by = c("region", "score_type", "model"), all.x = TRUE
+)
+srss_ci <- srss_ci[order(
+  factor(srss_ci$region, levels = c("US excluding CA", "CA")),
+  srss_ci$score_type, srss_ci$model
+), ]
+fmt <- function(x) formatC(x, format = "f", digits = 3)
+fmt_p <- function(p) ifelse(p < 0.001, "<0.001", fmt(p))
+knitr::kable(
+  data.frame(
+    Region = srss_ci$region,
+    Score = ifelse(srss_ci$score_type == "brier_score", "Brier", "Energy"),
+    Model = srss_ci$model,
+    SRSS = fmt(srss_ci$estimate),
+    `95% CI` = paste0(
+      "[", fmt(srss_ci$ci_lower), ", ", fmt(srss_ci$ci_upper), "]"
+    ),
+    `Overlapping nowcast dates` = srss_ci$n_overlapping_dates,
+    p = fmt_p(srss_ci$p_value),
+    `p (Bonferroni)` = fmt_p(srss_ci$p_bonferroni),
+    check.names = FALSE
+  ),
+  row.names = FALSE,
+  align = "lllrcrrr",
+  caption = paste(
+    "Scaled relative skill score (SRSS) of each model versus the",
+    "Hub-baseline, with Bonferroni simultaneous 95% confidence intervals",
+    "from a moving block bootstrap over nowcast dates",
+    "for the U.S. excluding California and for",
+    "California, on the Brier and energy scores. Intervals hold",
+    "simultaneously across",
+    "the models within each region and score. Overlapping nowcast dates is",
+    "the number of nowcast dates on which both the model and the Hub-baseline",
+    "were scored."
+  )
+)
+```
+
+```{r}
+#| label: perm-ci-agreement
+#| echo: false
+agree <- merge(
+  perm_overall,
+  ci_overall[, c("region", "score_type", "model", "ci_lower", "ci_upper")],
+  by = c("region", "score_type", "model")
+)
+agree$ci_excludes_1 <- agree$ci_lower > 1 | agree$ci_upper < 1
+agree$significant <- agree$p_bonferroni < 0.05
+ci_implies_p <- all(agree$significant[agree$ci_excludes_1])
+disagree <- agree[agree$significant & !agree$ci_excludes_1, ]
+disagree <- disagree[order(disagree$region != "US excluding CA"), ]
+unadj_only <- agree[
+  !agree$significant & agree$p_value < 0.05 & !agree$ci_excludes_1,
+]
+score_label <- c(brier_score = "Brier score", energy_score = "energy score")
+region_label <- c(
+  "US excluding CA" = "the U.S. excluding California", CA = "California"
+)
+describe <- function(x, p_col) {
+  knitr::combine_words(paste0(
+    x$model, " on the ", score_label[x$score_type], " in ",
+    region_label[x$region], " (p ",
+    ifelse(x[[p_col]] < 0.001, "< 0.001", paste("=", fmt(x[[p_col]]))), ")"
+  ))
+}
+```
+
+`r if (ci_implies_p) "Every model whose bootstrap confidence interval excluded 1 also had a Bonferroni-adjusted permutation p-value below 0.05." else "Not every model whose bootstrap confidence interval excluded 1 had a Bonferroni-adjusted permutation p-value below 0.05."` The reverse did not hold: `r describe(disagree, "p_bonferroni")` had Bonferroni-adjusted p-values below 0.05 although their confidence intervals included 1 (Table S2)`r if (nrow(unadj_only) > 0) paste0(", as did ", describe(unadj_only, "p_value"), " before adjustment") else ""`. This is expected given the different assumptions of the two methods. In both regions, UGA-multicast's higher energy scores relative to the Hub-baseline were concentrated in consecutive nowcast dates in January and early February 2025: in the U.S. excluding California, the four nowcast dates from 8 to 29 January accounted for nearly 90% of its total excess energy score over the Hub-baseline, and in California the nowcast dates from 15 January to 5 February accounted for over half. The permutation test treats each of these weeks, and each location within them, as independent evidence of a difference. The block bootstrap instead resamples consecutive weeks together, so resamples containing more or fewer of these weeks give very different SRSS, which widens the confidence interval. The small p-values therefore indicate that, among the forecasts made during this evaluation, UGA-multicast's energy scores were consistently higher than the Hub-baseline's, while the confidence intervals indicate that the size of this difference depends strongly on which part of the season is evaluated. We therefore do not interpret these comparisons as robust evidence of a difference in performance.
